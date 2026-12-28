@@ -1,0 +1,130 @@
+---
+import Site from '../layouts/Site.astro';
+import Shot from '../components/Shot.astro';
+import Phone from '../components/Phone.astro';
+import Grid from '../components/Grid.astro';
+import Flow from '../components/Flow.astro';
+import Faq from '../components/Faq.astro';
+import List, { type Item } from '../components/List.astro';
+import Start from '../components/Start.astro';
+import dashboard from '../assets/screens/dashboard.webp';
+import phone from '../assets/screens/phone.webp';
+import zone from '../assets/screens/zone-detail.webp';
+import dnssec from '../assets/screens/dnssec-detail.webp';
+import group from '../assets/screens/group-detail.webp';
+import { faq } from '../data/faq';
+import { author, github, summary, version } from '../data/site';
+
+const description = 'Free, open-source DNS control panel for PowerDNS. Host zones on your own servers with user accounts, DNSSEC, a REST API, Terraform and ACME support.';
+const questions = faq.filter((item) => item.home).map(({ q, a }): [string, string] => [q, a]);
+const schema = [{
+    '@type': 'SoftwareApplication', '@id': 'https://nimisto.org/#software', name: 'Nimisto', url: 'https://nimisto.org/', description: summary,
+    applicationCategory: 'DeveloperApplication', applicationSubCategory: 'DNS management', operatingSystem: 'Linux', softwareRequirements: 'Docker; Ubuntu 22.04 or later, or Debian 12 or later',
+    license: 'https://www.apache.org/licenses/LICENSE-2.0', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    ...(version ? { softwareVersion: version.slice(1), downloadUrl: github('app', `/releases/tag/${version}`) } : {}),
+    screenshot: new URL(dashboard.src, Astro.site).href, softwareHelp: 'https://nimisto.org/docs/', publisher: { '@id': 'https://nimisto.org/#project' }, author,
+    featureList: ['Primary, secondary and reverse DNS zones', 'DNSSEC signing with ECDSA P-256', 'User groups with zone, record and API limits', 'Nameserver groups', 'REST API with scoped keys', 'Signed webhooks', 'Terraform provider', 'Certbot and acme.sh support for DNS-01', 'octoDNS provider', 'Command-line client with DNS as code', 'ISPmanager and DNSmanager compatible API', 'BIND zone file import and export', 'Two-factor authentication', 'Audit log'],
+}, { '@type': 'SoftwareSourceCode', name: 'Nimisto', author, ...(version ? { codeRepository: github('app') } : {}), programmingLanguage: 'PHP', license: 'https://www.apache.org/licenses/LICENSE-2.0', targetProduct: { '@id': 'https://nimisto.org/#software' } }];
+const automation: Item[] = [
+    ['cube', 'Infrastructure as code', 'A Terraform provider, an octoDNS provider, or a YAML file and <code>nimisto apply</code>.', '/integrations/', 'All integrations'],
+    ['certificate', 'Wildcard certificates', 'Certbot and acme.sh answer the DNS-01 challenge in your zone.', '/integrations/acme-dns-01/', 'Certificates with DNS-01'],
+    ['window', 'ISPmanager', 'Add the panel to ISPmanager as if it were a DNSmanager.', '/integrations/ispmanager/', 'Connect ISPmanager'],
+];
+---
+
+<Site title="Nimisto – open-source DNS control panel for PowerDNS" description={description} faq={questions} schema={schema}>
+    <section class="hero">
+        <Grid />
+        <div class="wrap">
+            <h1>Your DNS, on your servers.</h1>
+            <p class="lead">Nimisto is an open-source control panel for PowerDNS. Give your team or your customers accounts, sign zones with DNSSEC, automate everything over an API, and keep every zone on machines you control.</p>
+            <p class="actions"><a class="button light" href="/docs/install/">Install Nimisto</a> <a class="button ghost" href="/features/">See all features</a></p>
+            <ul class="facts"><li>Apache License 2.0</li><li>Runs in Docker</li><li>No paid edition</li>{!version && <li>In development, first release in preparation</li>}</ul>
+            <div class="stage"><Shot src={dashboard} alt="Nimisto dashboard with the number of users and zones, a chart of user growth and the latest sign-ups" eager sizes="(min-width: 1240px) 1200px, 100vw" />
+                <Phone src={phone} alt="Adding a DNS record on a phone" tint="#9095a0" /></div>
+        </div>
+    </section>
+
+    <section class="band wrap define">
+        <h2>What Nimisto is</h2>
+        <div>
+            <p>Nimisto is a self-hosted web panel for authoritative DNS. It manages zones and records on PowerDNS servers that you run, adds accounts with limits on top, and keeps your public nameservers in step.</p>
+            <p class="links">It is made for <a href="/use-cases/hosting-providers/">hosting providers</a>, <a href="/use-cases/agencies/">agencies</a> and <a href="/use-cases/infrastructure-teams/">infrastructure teams</a> that want DNS under their own control without editing zone files by hand.</p>
+        </div>
+    </section>
+
+    <section class="band soft">
+        <div class="wrap">
+            <div class="row flip">
+                <Shot src={zone} alt="Zone page of Nimisto: nameservers, a search field, tabs for record types and a list of DNS records" />
+                <div class="text">
+                    <h2>Records that are checked before they go live</h2>
+                    <p>Each record type has its own form. The panel checks names, addresses and conflicts first, then writes to PowerDNS through its HTTP API, which raises the serial and notifies the other servers.</p>
+                    <ul><li>Primary, secondary and reverse zones</li><li>BIND zone file import and export</li><li>Clone a zone, or delete records in bulk</li><li>Names in any script, stored as punycode</li></ul>
+                </div>
+            </div>
+            <div class="row">
+                <div class="text">
+                    <h2>DNSSEC without a manual</h2>
+                    <p>Turn signing on with one button. Nimisto creates the keys, signs the zone and shows the DS record split into the fields your registrar asks for. Keys can be replaced later, also from the panel.</p>
+                    <p><a href="/features/#dnssec">How DNSSEC works in Nimisto</a></p>
+                </div>
+                <Shot src={dnssec} alt="DNSSEC page of a zone with status Enabled and the DS record as key tag, algorithm, digest type and digest" />
+            </div>
+            <div class="row flip">
+                <Shot src={group} alt="Editing a user group: limits for zones, records and API requests, and switches for DNSSEC, slave zones, API access and NS aliases" />
+                <div class="text">
+                    <h2>Accounts you can hand out</h2>
+                    <p>Every user sees only their own zones. A group decides how many zones and records its members may have, how fast they may call the API, and which features they can use.</p>
+                    <ul><li>Two-factor login and breached-password check</li><li>Audit log of who changed what, and from where</li><li>Registration is off until you turn it on</li></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="band blue">
+        <div class="wrap">
+        <h2>From a click to an answer</h2>
+        <p class="intro">One server runs the panel and the primary PowerDNS. Your public nameservers are separate machines that copy each zone from it, so they keep answering when the panel is down for an update.</p>
+        <Flow />
+        </div>
+    </section>
+
+    <section class="band soft">
+        <div class="wrap two">
+            <div>
+                <h2>Built to be automated</h2>
+                <p class="intro">Zones, records and DNSSEC can also be managed over the REST API, with keys that carry only the scopes you give them.</p>
+                <List items={automation} side />
+            </div>
+            <pre tabindex="0"><code>{`# Create a zone and a record
+$ nimisto zone add example.com
+$ nimisto record add example.com A www 203.0.113.10
+
+# Sign it, then give the DS record to the registrar
+$ nimisto dnssec enable example.com
+$ nimisto dnssec ds-records example.com
+
+# The same over HTTP
+$ curl https://api.dns.example.com/v1/zones \\
+    -H "Authorization: Bearer $NIMISTO_TOKEN" \\
+    -H "Content-Type: application/json" \\
+    -d '{"name": "example.com"}'
+
+# Or as code: show the plan, then apply it
+$ nimisto diff
+$ nimisto apply --confirm`}</code></pre>
+        </div>
+    </section>
+
+    <section class="band wrap">
+        <h2>Is it the right tool for you?</h2>
+        <div class="two" style="margin-top:2rem">
+            <div><h3>A good fit</h3><ul><li>You host DNS for customers, clients or departments and need accounts with limits</li><li>You want your own nameserver names and your own data</li><li>You have three small Linux servers, or are happy to rent them</li><li>You run ISPmanager and need a place for its zones</li></ul></div>
+            <div><h3>Better served elsewhere</h3><ul><li>You need a worldwide anycast network: take a <a href="/compare/hosted-dns/">hosted DNS service</a></li><li>You need LDAP, SAML or OpenID Connect sign-in: look at <a href="/compare/poweradmin/">Poweradmin</a> or <a href="/compare/powerdns-admin/">PowerDNS-Admin</a></li><li>You want to put a panel on top of an existing PowerDNS database</li><li>You need DNS for an internal network: the panel is made for public addresses</li></ul></div>
+        </div>
+    </section>
+
+    <Faq items={questions} />
+    <Start />
+</Site>

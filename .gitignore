@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.astro/
+# Written by scripts/pull.mjs from the `app` repository
+/src/content/docs/docs/
+/src/generated/
+/public/*
+!/public/CNAME
+!/public/robots.txt
+!/public/*.txt

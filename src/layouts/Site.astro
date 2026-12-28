@@ -1,0 +1,119 @@
+---
+/** Every page outside the documentation: head, structured data, header, footer. */
+import '../styles/fonts.css';
+import '../styles/site.css';
+import { existsSync } from 'node:fs';
+import { dates } from '../../scripts/dates.mjs';
+import { author, footer, nav, github, summary, version } from '../data/site';
+
+interface Props {
+    title: string;
+    description: string;
+    /** The pages above this one, without the home page: [name, path] */
+    crumbs?: [string, string][];
+    /** The name of this page in the breadcrumb */
+    name?: string;
+    faq?: [string, string][];
+    schema?: object[];
+    /** Set for pages that are read as an article: they show the day of the last change. */
+    article?: 'Article' | 'TechArticle';
+    /** The kind of page, when it is more than a plain one */
+    kind?: 'AboutPage' | 'CollectionPage';
+}
+const { title, description, crumbs = [], name = title, faq = [], schema = [], article, kind = 'WebPage' } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const abs = (path: string) => new URL(path, Astro.site).href;
+const home = Astro.url.pathname === '/';
+const image = abs(`/og/${home ? 'home' : Astro.url.pathname.replace(/^\/|\/$/g, '').replaceAll('/', '-')}.png`);
+const plain = (html: string) => html.replace(/<[^>]+>/g, '');
+const page = `src/pages${Astro.url.pathname.replace(/\/$/, '')}`;
+const { published, modified } = dates('.', [`${page}.astro`, `${page}/index.astro`].find((file) => existsSync(file)) ?? page);
+const when = published ? { datePublished: published, dateModified: modified } : {};
+const graph: object[] = [
+    { '@type': 'Organization', '@id': abs('/#project'), name: 'Nimisto', url: abs('/'), logo: abs('/apple-touch-icon.png'), description: summary, founder: author, ...(version ? { sameAs: ['https://github.com/nimisto'] } : {}) },
+    { '@type': 'WebSite', '@id': abs('/#website'), name: 'Nimisto', alternateName: ['Nimisto DNS panel', 'nimisto.org'], url: abs('/'), inLanguage: 'en', publisher: { '@id': abs('/#project') } },
+    { '@type': kind, '@id': `${url}#page`, url, name: title, description, inLanguage: 'en', isPartOf: { '@id': abs('/#website') }, about: { '@id': abs('/#software') }, primaryImageOfPage: { '@type': 'ImageObject', url: image, width: 1200, height: 630 }, ...when, ...(home ? {} : { breadcrumb: { '@id': `${url}#breadcrumb` } }) },
+    ...schema,
+];
+if (!home) graph.push({ '@type': 'SoftwareApplication', '@id': abs('/#software'), name: 'Nimisto', url: abs('/') });
+if (article) {
+    graph.push({ '@type': article, '@id': `${url}#article`, headline: title, description, image, inLanguage: 'en', ...when, mainEntityOfPage: { '@id': `${url}#page` }, author, publisher: { '@id': abs('/#project') }, about: { '@id': abs('/#software') } });
+}
+if (!home) {
+    graph.push({
+        '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`,
+        itemListElement: [['Nimisto', '/'], ...crumbs, [name, Astro.url.pathname]].map(([label, path], i) => ({ '@type': 'ListItem', position: i + 1, name: label, item: abs(path) })),
+    });
+}
+if (faq.length) {
+    graph.push({ '@type': 'FAQPage', '@id': `${url}#faq`, mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) });
+}
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <link rel="canonical" href={url} />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+        <meta property="og:type" content={article ? 'article' : 'website'} />
+        {article && published && <meta property="article:published_time" content={published} />}
+        {article && modified && <meta property="article:modified_time" content={modified} />}
+        <meta property="og:site_name" content="Nimisto" />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={url} />
+        <meta property="og:image" content={image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={title} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="theme-color" content="#0047b3" />
+        <link rel="icon" href="/favicon.ico" sizes="32x32" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="sitemap" href="/sitemap-index.xml" />
+        <link rel="alternate" type="text/plain" href="/llms.txt" title="Summary for language models" />
+        <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+        <script is:inline>try { const t = localStorage.getItem('starlight-theme'); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+        <script is:inline type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replaceAll('<', '\\u003c')} />
+    </head>
+    <body>
+        <a class="skip" href="#main">Skip to content</a>
+        <header class="top">
+            <div class="wrap">
+                <a href="/" class="brand" aria-label="Nimisto home">
+                    <img class="on-light" src="/logo.svg" alt="Nimisto" width="118" height="26" />
+                    <img class="on-dark" src="/logo-white.svg" alt="" width="118" height="26" />
+                </a>
+                <nav aria-label="Main">
+                    {nav.map(([label, href]) => <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+                </nav>
+                <a class="button small" href={github('app') ?? '/docs/install/'}>{version ? 'GitHub' : 'Installation'}</a>
+            </div>
+        </header>
+        <main id="main">
+            {!home && (
+                <nav class="crumbs wrap" aria-label="Breadcrumb">
+                    <a href="/">Nimisto</a>{crumbs.map(([label, href]) => <> <span aria-hidden="true">/</span> <a href={href}>{label}</a></>)} <span aria-hidden="true">/</span> <span aria-current="page">{name}</span>
+                    {article && modified && <time datetime={modified}>Updated {new Date(modified).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>}
+                </nav>
+            )}
+            <slot />
+        </main>
+        <footer class="bottom">
+            <div class="wrap columns">
+                {footer.map(([group, links]) => (
+                    <div><h2>{group}</h2><ul>{links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul></div>
+                ))}
+            </div>
+            <div class="wrap legal">
+                <p>{version ? <>Current release: <a href={github('app', `/releases/tag/${version}`)}>{version}</a>. </> : 'In development, not released yet. '}<a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>, without warranty.</p>
+                <p>PowerDNS, ISPmanager, Terraform and the other names belong to their owners. Nimisto is not affiliated with them.</p>
+            </div>
+        </footer>
+    </body>
+</html>

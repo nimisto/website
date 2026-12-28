@@ -1,0 +1,36 @@
+---
+import Site from '../../layouts/Site.astro';
+import Matrix from '../../components/Matrix.astro';
+import Faq from '../../components/Faq.astro';
+import Start from '../../components/Start.astro';
+const rows: [string, string, string][] = [
+    ['Licence', 'Apache 2.0', 'MIT'],
+    ['Language', 'PHP (Symfony)', 'TypeScript (Next.js)'],
+    ['Database', 'MySQL', 'PostgreSQL or SQLite'],
+    ['What gets installed', 'Panel, primary PowerDNS, database; a script for the secondaries', 'The panel, as a container image; PowerDNS is yours to install'],
+    ['Sign-in', 'Password and second factor', 'Password and second factor, passkeys, OpenID Connect, SAML, LDAP'],
+    ['Access to zones', 'Each user sees their own zones', 'Five roles and custom ones, for everything, a team, a zone or a server'],
+    ['Limits', 'Zones, records and API requests per group', 'Not listed'],
+    ['API', 'REST API, keys with scopes', 'API tokens with scopes, and an MCP server for AI assistants'],
+    ['Webhooks', 'Yes, signed', 'Not listed'],
+    ['DNSSEC', 'Yes, with rotation', 'Yes, also TSIG keys'],
+    ['Zone templates', 'Copy an existing zone', 'Yes'],
+    ['Audit log', 'Yes', 'Yes, with the state before and after'],
+    ['Secondary servers', 'Installer, nameserver groups, health checks', 'Manages primary and secondary servers you set up'],
+    ['ISPmanager API', 'Yes', 'Not listed'],
+];
+const faq: [string, string][] = [
+    ['Is Nimisto an alternative to PowerDNS-AuthAdmin?', 'Yes, if you give DNS accounts to customers and need limits for each of them, or want the nameservers installed as well. For a team with single sign-on that shares zones on an existing PowerDNS, PowerDNS-AuthAdmin fits better.'],
+    ['Is PowerDNS-AuthAdmin the same as PowerDNS-Admin?', 'No. They are separate projects. PowerDNS-Admin is written in Python, PowerDNS-AuthAdmin in TypeScript, and the latter calls itself a maintained alternative to the former.'],
+];
+---
+<Site title="Nimisto vs PowerDNS-AuthAdmin – PowerDNS panels" name="PowerDNS-AuthAdmin" crumbs={[['Compare', '/compare/']]} article="Article" faq={faq} description="Nimisto and PowerDNS-AuthAdmin compared: installation, sign-in, roles, limits, API, webhooks and DNSSEC, with advice on which PowerDNS panel to choose.">
+    <header class="wrap head"><h1>Nimisto and PowerDNS-AuthAdmin</h1><p>PowerDNS-AuthAdmin is a panel in TypeScript for teams that manage an existing PowerDNS together, with finely divided roles, single sign-on and passkeys. Nimisto is for separate accounts that each own their zones, with limits, and it installs the nameservers too.</p></header>
+    <section class="band wrap"><Matrix other="PowerDNS-AuthAdmin" rows={rows} /><p class="intro" style="font-size:.9375rem">From <a href="https://powerdns-authadmin.org/">its website</a> and <a href="https://github.com/PowerDNS-AuthAdmin/powerdns-authadmin">repository</a>, read in December 2026, when version 1.12.1 was current. “Not listed” means that we found no mention of it there.</p></section>
+    <section class="band soft"><div class="wrap two">
+        <div><h2>Choose Nimisto if</h2><ul><li>customers or departments each own their zones</li><li>each account needs a limit on zones and records</li><li>other systems must hear about changes by webhook</li><li>you start fresh and want panel and nameservers in one setup</li></ul></div>
+        <div><h2>Choose PowerDNS-AuthAdmin if</h2><ul><li>people sign in with OpenID Connect, SAML, LDAP or passkeys</li><li>several people work on the same zones with different rights</li><li>you already run PowerDNS and only miss the panel</li><li>you use PostgreSQL or SQLite</li></ul></div>
+    </div></section>
+    <Faq items={faq} />
+    <Start />
+</Site>

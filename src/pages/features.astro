@@ -1,0 +1,72 @@
+---
+import Site from '../layouts/Site.astro';
+import Shot from '../components/Shot.astro';
+import List, { type Item } from '../components/List.astro';
+import Start from '../components/Start.astro';
+import zones from '../assets/screens/zones-detail.webp';
+import record from '../assets/screens/record.webp';
+import dnssec from '../assets/screens/dnssec-detail.webp';
+import group from '../assets/screens/group-detail.webp';
+import dashboard from '../assets/screens/dashboard.webp';
+
+const parts: { id: string; title: string; text: string; image: ImageMetadata; alt: string; items: Item[] }[] = [
+    { id: 'zones', title: 'Zones', text: 'A zone is created on every server of its nameserver group at once. A name that belongs to another account, or lies above or below one that does, is refused.', image: zones, alt: 'List of DNS zones with owner, type, nameserver group and status', items: [
+        ['database', 'Primary zones', 'Edited in the panel, served by all nameservers of the group.'],
+        ['transfer', 'Secondary zones', 'Transferred by AXFR from a primary server you run elsewhere.'],
+        ['reverse', 'Reverse zones', 'Enter an address and the panel works out the name: /8, /16 and /24 for IPv4, /32 to /64 for IPv6.'],
+        ['exchange', 'Import and export', 'BIND zone files up to 2 MB, or pasted text. What could not be imported is listed.'],
+        ['clone', 'Clone', 'Copy a zone with its records to a new name.'],
+        ['script', 'Names in any script', 'Type müller.example or пример.рф; punycode is stored and handled for you.'],
+    ] },
+    { id: 'records', title: 'Records', text: 'A, AAAA, CNAME, ALIAS, DNAME, MX, TXT, NS, SRV, CAA, PTR, DS and TLSA. Each type has a form with its own fields, so nobody has to remember the order of numbers in an SRV record.', image: record, alt: 'Form for adding a DNS record with type, name, TTL and address', items: [
+        ['shield', 'Checked first', 'Invalid addresses, a CNAME next to other records and duplicates never reach the server.'],
+        ['search', 'Search and filter', 'Find a record by name or value, or show one type only.'],
+        ['trash', 'Bulk delete', 'Select records and remove them in one step.'],
+        ['servers', 'Check on every server', 'Ask each nameserver of the group whether it already has the record.'],
+    ] },
+    { id: 'dnssec', title: 'DNSSEC', text: 'Switching DNSSEC on creates a key-signing and a zone-signing key with ECDSA P-256, signs the zone and notifies the secondaries. You copy the DS record to the registrar, and the chain of trust is complete.', image: dnssec, alt: 'DNSSEC status of a zone with the DS record for the registrar', items: [
+        ['fields', 'DS and DNSKEY in fields', 'Every registrar asks for them differently. The panel shows each part and the whole record.'],
+        ['rotate', 'Rotation', 'Replace either key with one button. The old and the new key sign together, so the domain stays valid. For the key-signing key, enter the new DS record at the registrar and confirm it in the panel; the old key is deleted 7 days later.'],
+        ['code', 'Over the API', 'Enable, disable and read the DS records from a script.'],
+    ] },
+    { id: 'accounts', title: 'Accounts, groups and limits', text: 'Users see their own zones and nothing else. Groups turn the panel into something you can offer to customers or departments.', image: group, alt: 'Limits and features of a user group', items: [
+        ['gauge', 'Limits', 'Zones, records and API requests per minute, for each group. An empty field means unlimited.'],
+        ['switches', 'Features per group', 'DNSSEC, secondary zones, API access and own nameserver names can be switched separately.'],
+        ['tag', 'Own nameserver names', 'Customers can publish their zones under ns1.customer.example.'],
+        ['pause', 'Suspension', 'The zones of a suspended account keep answering for a period you choose, seven days by default. After that they are deleted.'],
+    ] },
+    { id: 'operations', title: 'Nameservers and operation', text: 'Secondary nameservers are set up by a script and added in the panel. From then on Nimisto creates zones on them, watches them and says when something is wrong.', image: dashboard, alt: 'Dashboard with counts of users and zones and the state of the system', items: [
+        ['layers', 'Nameserver groups', 'Give customers in Europe other servers than customers elsewhere, and move zones between groups.'],
+        ['pulse', 'Health checks', 'Servers are probed every 15 minutes, zones every 30. Administrators get an email, and problems with a zone can also go to a webhook.'],
+        ['lock', 'Encrypted API', 'The panel talks to its nameservers over HTTPS and can recognise each one by its key. Plain HTTP is refused for public addresses.'],
+        ['undo', 'Updates with a way back', 'The update script saves the database first and starts the old version again if the new one fails.'],
+    ] },
+];
+const security: Item[] = [
+    ['phone', 'Two-factor login', 'Codes from an authenticator app, with recovery codes. An administrator can reset it.'],
+    ['password', 'Passwords', 'Stored as Argon2id. New ones are compared with known breaches without leaving your server in full.'],
+    ['key', 'API keys with scopes', 'Read or write, for zones, records and webhooks, with an expiry date if you like.'],
+    ['log', 'Audit log', 'Who did what, when and from which address.'],
+    ['lock', 'Lockout', 'An account is locked after five failed logins in 15 minutes.'],
+    ['ban', 'Reserved names', 'A blacklist you control, and public suffixes such as co.uk are kept for administrators.'],
+];
+---
+<Site title="Nimisto features – zones, DNSSEC, accounts and API" name="Features" description="Everything the Nimisto DNS panel does: primary, secondary and reverse zones, 13 record types, DNSSEC, groups with limits, nameservers, API and security.">
+    <header class="wrap head"><h1>DNS panel features</h1><p>Nimisto manages authoritative DNS on PowerDNS: zones and records, DNSSEC, accounts with limits, and the nameservers themselves. This page goes through it part by part.</p></header>
+    {parts.map(({ id, title, text, image, alt, items }, i) => (
+        <section class:list={['band', { soft: i % 2 === 1 }]} id={id}>
+            <div class="wrap">
+                <div class:list={['row', { flip: i % 2 === 1 }]}>
+                    {i % 2 === 1 && <Shot src={image} alt={alt} />}
+                    <div class="text"><h2>{title}</h2><p>{text}</p></div>
+                    {i % 2 === 0 && <Shot src={image} alt={alt} eager={i === 0} />}
+                </div>
+                <List items={items} />
+            </div>
+        </section>
+    ))}
+    <section class="band soft" id="security"><div class="wrap"><h2>Security</h2><p class="intro">DNS decides where mail and visitors go, so access to it deserves care. The <a href="/docs/security/">security page</a> also says plainly what the panel does not protect you from.</p>
+        <List items={security} /></div></section>
+    <section class="band wrap" id="api"><h2>API, webhooks and command line</h2><p class="intro">The <a href="/docs/api/api-reference/">REST API</a> covers zones, records, DNSSEC, keys and webhooks. <a href="/docs/features/webhooks/">Webhooks</a> are signed and tell your systems about new zones, changed records and health problems. The command-line client does the same from a terminal or a pipeline.</p><p style="margin-top:1.5rem"><a href="/integrations/">See all integrations</a></p></section>
+    <Start />
+</Site>

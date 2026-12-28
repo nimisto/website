@@ -1,0 +1,20 @@
+---
+import Site from '../../layouts/Site.astro';
+import Faq from '../../components/Faq.astro';
+import Start from '../../components/Start.astro';
+const faq: [string, string][] = [
+    ['Is Nimisto a replacement for DNSmanager?', 'For serving ISPmanager zones, yes. Nimisto answers the DNSmanager API that ISPmanager uses to add and remove domains. It is a different product with its own interface, and it does not cover users, DNSSEC or plugins of DNSmanager over that API.'],
+    ['Where do I edit records afterwards?', 'In ISPmanager, as before. ISPmanager stays the primary server, and Nimisto fetches each zone from it by zone transfer.'],
+    ['Why does a domain appear in the panel but stay empty?', 'The ISPmanager server does not allow the zone transfer yet. Add the AXFR source addresses that the panel shows to allow-transfer, and make sure that port 53/tcp is reachable.'],
+];
+---
+<Site title="DNS for ISPmanager – an open-source DNSmanager alternative" name="ISPmanager" crumbs={[['Integrations', '/integrations/']]} faq={faq} description="Serve ISPmanager domains from your own nameservers. Nimisto speaks the DNSmanager API: connect it as a DNSmanager and new domains appear by themselves.">
+    <header class="wrap head"><h1>Nameservers for ISPmanager</h1><p>Nimisto answers the DNSmanager API, so ISPmanager can use it like a DNSmanager. You go on editing DNS in ISPmanager. Nimisto fetches every zone by transfer and serves it from your public nameservers.</p></header>
+    <section class="band soft" style="margin-top:clamp(2.5rem, 5vw, 4rem)"><div class="wrap"><h2>How to connect it</h2><ol class="steps" role="list"><li>Make sure that the group of the user allows API access and secondary zones.</li><li>In Nimisto open <strong>Account &gt; Integrations</strong>, generate a secret and turn ISPmanager access on.</li><li>Allow the zone transfer in ISPmanager for the addresses that the page shows.</li><li>Add a secondary name server of the type DNSmanager in ISPmanager, with the endpoint, login and secret from the panel.</li><li>Change the nameservers of your domains at the registrar.</li></ol>
+        <p class="intro" style="margin-top:2.5rem">The <a href="/docs/integration/ispmanager-integration/">step-by-step guide</a> has the exact fields and the BIND settings, and the <a href="/docs/api/ispmanager-compatibility/">compatibility reference</a> lists every supported call.</p></div></section>
+    <section class="band wrap"><div class="cards">
+        <div><h2>Several ISPmanager servers</h2><p>Give each server its own account in Nimisto. You then see which domains came from where, and a limit on one server does not touch the others.</p></div>
+        <div><h2>What is not covered</h2><p>Users, DNSSEC, the blacklist and plugins of DNSmanager are not available over this API. The <a href="/docs/api/api-reference/">REST API</a> has DNSSEC and basic user administration.</p></div>
+    </div></section>
+    <Faq items={faq} /><Start />
+</Site>

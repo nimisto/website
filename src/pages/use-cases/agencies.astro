@@ -1,0 +1,17 @@
+---
+import UseCase from '../../components/UseCase.astro';
+import zones from '../../assets/screens/zones.webp';
+---
+<UseCase title="Manage DNS for all client domains in one place – Nimisto" name="Agencies" image={zones} alt="List of the DNS zones of several clients in Nimisto"
+    description="For web agencies: keep the DNS of every client domain in one self-hosted panel, clone standard records, and see who changed what. Free and open source."
+    h1="Every client domain in one panel" lead="Agencies often look after domains at a dozen registrars, each with its own DNS page. With Nimisto the domains stay registered where they are, and only their DNS moves into one panel that belongs to you."
+    needs={[
+        ['window', 'One list instead of twelve logins', 'Point the domains to your nameservers once. Search, filter and edit them all in the same place.'],
+        ['clone', 'The same records for every launch', 'Prepare one zone with mail, SPF and verification records and clone it for the next client.'],
+        ['log', 'Who changed the MX record?', 'The audit log shows the person, the time and the address.'],
+        ['person', 'Access for the client', 'Give a client their own account, so that they see their zones and nobody else’s.'],
+        ['certificate', 'Certificates', 'Wildcard certificates for staging sites with <a href="/integrations/acme-dns-01/">DNS-01</a>.'],
+        ['exchange', 'A clean handover', 'Export the zone as a BIND file when a client leaves. Any other provider can read it.'],
+    ]}
+    stepsTitle="Bringing a domain in" steps={['If the domain is signed with DNSSEC, remove the DS record at the registrar first and wait a day.', 'Export the zone file at the present provider, or note the records.', 'Import it in Nimisto and compare the list.', 'Change the nameservers at the registrar.', 'Keep the old zone for two days, until every resolver knows the new servers. The <a href="/guides/move-a-dns-zone/">guide</a> has the details.']}
+    faq={[['Do I have to transfer the domains?', 'No. The registration stays with the registrar. You only change the nameservers of the domain.'], ['Can two colleagues work on the same zones?', 'Administrators see all zones. Ordinary users see only their own, and a zone has one owner, so shared access for ordinary users is not possible today.'], ['Is it worth it for ten domains?', 'Perhaps not: you have to look after at least three servers. With a few domains a hosted service is less work.']]} />

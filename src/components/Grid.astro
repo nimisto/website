@@ -1,0 +1,62 @@
+---
+/**
+ * Cells of the hero's grid that light up softly here and there and fade again, never behind text. The grid itself is the
+ * CSS background of the section. A visitor who wishes for less motion, or has no JavaScript, sees the grid only.
+ */
+---
+<canvas class="cells" aria-hidden="true"></canvas>
+<script>
+    // SIZE is the cell of `--grid` in site.css; its last pixel is the line
+    const SIZE = 32, RISE = 1400, FALL = 3200, BRIGHT = 0.45;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+    for (const canvas of document.querySelectorAll<HTMLCanvasElement>('canvas.cells')) {
+        const section = canvas.parentElement!, context = canvas.getContext('2d')!;
+        const texts = section.querySelectorAll('h1, h2, p:not(.actions), .facts li');
+        let columns = 0, rows = 0, shown = false, frame = 0, last = 0, due = 0;
+        let covered: boolean[] = [];
+        const lit = new Map<number, number>();
+
+        function layout() {
+            const { width, height, left, top } = section.getBoundingClientRect(), ratio = Math.min(devicePixelRatio, 2);
+            columns = Math.ceil(width / SIZE); rows = Math.ceil(height / SIZE);
+            canvas.width = width * ratio; canvas.height = height * ratio;
+            context.scale(ratio, ratio);
+            // Cells behind text and right beside it never light up
+            covered = Array.from({ length: columns * rows }, () => false);
+            for (const text of texts) {
+                const box = text.getBoundingClientRect();
+                for (let y = Math.max(0, Math.floor((box.top - top) / SIZE) - 1); y <= Math.min(rows - 1, (box.bottom - top) / SIZE + 1); y++)
+                    for (let x = Math.max(0, Math.floor((box.left - left) / SIZE) - 1); x <= Math.min(columns - 1, (box.right - left) / SIZE + 1); x++) covered[y * columns + x] = true;
+            }
+            lit.clear();
+        }
+        function draw(now: number) {
+            frame = requestAnimationFrame(draw);
+            if (now - last < 33) return;
+            if (now - last > 500) due = now;
+            last = now;
+            // About every fortieth cell is lit at any moment, whatever the size of the section
+            for (const gap = (RISE + FALL) * 40 / covered.length; due <= now; due += gap) {
+                const index = Math.floor(Math.random() * covered.length);
+                if (!lit.has(index) && !covered[index]) lit.set(index, now);
+            }
+            for (const [index, since] of lit) {
+                const age = now - since, share = Math.max(0, age < RISE ? age / RISE : 1 - (age - RISE) / FALL);
+                const cell = [(index % columns) * SIZE, Math.floor(index / columns) * SIZE, SIZE - 1, SIZE - 1] as const;
+                context.clearRect(...cell);
+                context.fillStyle = `rgb(140 190 255 / ${BRIGHT * share * share * (3 - 2 * share)})`;
+                context.fillRect(...cell);
+                if (share === 0 && age > RISE) lit.delete(index);
+            }
+        }
+        function run() {
+            cancelAnimationFrame(frame);
+            if (shown && !calm.matches) frame = requestAnimationFrame(draw);
+        }
+        new ResizeObserver(() => { layout(); run(); }).observe(section);
+        new IntersectionObserver(([entry]) => { shown = entry!.isIntersecting; run(); }).observe(section);
+        calm.addEventListener('change', () => { layout(); run(); });
+        document.fonts.ready.then(layout);
+    }
+</script>

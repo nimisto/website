@@ -1,0 +1,17 @@
+---
+import UseCase from '../../components/UseCase.astro';
+import dashboard from '../../assets/screens/dashboard.webp';
+---
+<UseCase title="DNS panel for hosting providers, self-hosted – Nimisto" name="Hosting providers" image={dashboard} alt="Nimisto dashboard with the number of users and zones"
+    description="Offer DNS to your hosting customers from your own nameservers: accounts with limits, own nameserver names, REST API, ISPmanager support and webhooks."
+    h1="DNS hosting under your own name" lead="Hosting companies use a DNS panel to give every customer a place for their zones. Nimisto does it on your servers, with limits per group, your own nameserver names and an API that your billing system can use."
+    needs={[
+        ['gauge', 'Limits that match your plans', 'Make a group for each plan and set zones, records and API requests. A lower limit never deletes what a customer already has.'],
+        ['person', 'Provisioning', 'Create accounts with a console command on the server. Suspend and resume them over the <a href="/docs/api/api-reference/">REST API</a>, for example when an invoice stays open. After a period you set, the zones of a suspended account are deleted.'],
+        ['tag', 'Your brand, or your customer’s', 'Nameservers carry your names. With NS aliases a customer can use names under their own domain.'],
+        ['shield', 'Strangers on one server', 'Nobody can add a zone above or below somebody else’s, and public suffixes are kept for administrators.'],
+        ['window', 'ISPmanager servers', 'Existing servers hand over their zones through the <a href="/integrations/ispmanager/">DNSmanager API</a>.'],
+        ['people', 'Support cases', 'Log in as a customer to see what they see. The audit log records it.'],
+    ]}
+    stepsTitle="A sensible start" steps={['<a href="/docs/install/">Install the panel</a> and <a href="/docs/secondary-nameservers/">two nameservers</a> in different networks.', 'Add your own domains before anybody else gets an account.', 'Create a group for each plan and set its limits.', 'Let your billing system suspend and resume accounts over the API, and leave self-registration off.', 'Move customers <a href="/guides/move-a-dns-zone/">zone by zone</a>, without an interruption.']}
+    faq={[['Can customers register by themselves?', 'Yes, if you turn it on. Registration is off by default, and new users join a group whose limits you set first.'], ['Does Nimisto do billing?', 'No. It has no billing. Your own system can suspend and resume accounts over the API, and a group carries the limits of a plan.'], ['How many zones can it hold?', 'There is no fixed limit in the panel. PowerDNS and MySQL carry the zones, so it depends on your servers. We have not published load tests.']]} />

@@ -1,0 +1,14 @@
+---
+import { version } from '../data/site';
+interface Props { title?: string }
+const { title = 'Put it on your own server' } = Astro.props;
+---
+<section class="start">
+    <div class="wrap">
+        <div>
+            <h2>{title}</h2>
+            <p>One server for the panel, two small ones for the nameservers. {version ? 'The installer asks a few questions and does the rest.' : 'There is no release yet. The first version is being prepared.'}</p>
+        </div>
+        <p class="actions"><a class="button light" href="/docs/install/">Installation guide</a> <a class="button ghost" href="/docs/">Documentation</a></p>
+    </div>
+</section>

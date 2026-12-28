@@ -1,0 +1,11 @@
+---
+/** A comparison table; `rows` are [property, Nimisto, other]. */
+interface Props { other: string; rows: [string, string, string][] }
+const { other, rows } = Astro.props;
+---
+<div class="table">
+    <table class="stack">
+        <thead><tr><th scope="col">Property</th><th scope="col">Nimisto</th><th scope="col">{other}</th></tr></thead>
+        <tbody>{rows.map(([property, ours, theirs]) => <tr><th scope="row">{property}</th><td data-l="Nimisto">{ours}</td><td data-l={other}>{theirs}</td></tr>)}</tbody>
+    </table>
+</div>

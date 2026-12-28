@@ -1,0 +1,17 @@
+---
+import UseCase from '../../components/UseCase.astro';
+import zone from '../../assets/screens/zone.webp';
+---
+<UseCase title="DNS as code on your own nameservers – Nimisto" name="Infrastructure teams" image={zone} alt="Records of a DNS zone in Nimisto with search and filter by type"
+    description="For DevOps and platform teams: manage authoritative DNS with Terraform, octoDNS or a YAML file, on nameservers you run yourself."
+    h1="DNS as code, on your own servers" lead="Infrastructure teams want DNS changes to be reviewed, repeatable and visible. Nimisto puts an API, Terraform and signed webhooks in front of PowerDNS, and still has a panel for the day when somebody needs to look."
+    needs={[
+        ['branch', 'Reviewed changes', 'Keep zones in git and let the pipeline run <code>nimisto diff</code> on a request and <code>nimisto apply --confirm</code> after the merge. Records that are missing from the file stay unless you add <code>--delete</code>.'],
+        ['cube', 'The tool you already use', '<a href="/integrations/terraform/">Terraform</a> and <a href="/integrations/octodns/">octoDNS</a> have a provider, and the <a href="/integrations/command-line/">command-line client</a> covers the rest.'],
+        ['key', 'Keys that can do little', 'A key has scopes and an expiry date. The certificate client gets three scopes, the monitoring one.'],
+        ['bell', 'Events', 'Webhooks report changed records and health problems, signed and with retries.'],
+        ['database', 'Open data', 'Zones live in PowerDNS and leave as BIND files.'],
+        ['log', 'Audit', 'Changes from the panel and from the API end up in the same log.'],
+    ]}
+    stepsTitle="From zone files to a pipeline" steps={['<a href="/docs/install/">Install Nimisto</a> and create a user for automation.', 'Import the zones, then write the file from what is live: <code>nimisto pull example.com &gt; nimisto.yaml</code>.', 'Run <code>nimisto diff</code> in the pipeline. It should show no changes.', 'Give the pipeline a key with <code>zones.read</code>, <code>zones.write</code>, <code>records.read</code> and <code>records.write</code>, and apply after the merge.']}
+    faq={[['Can I use Nimisto for private zones?', 'Not for private addresses: A and AAAA records are meant for public addresses. Nimisto is made for DNS on the internet.'], ['Is there rate limiting on the API?', 'Yes, per user, and you set it on the group. Tools that manage DNS as code send a request for each record, so give their group enough.'], ['Can I run the panel in Kubernetes?', 'Docker Compose is the supported way. The images are ordinary container images, but there is no Helm chart.']]} />

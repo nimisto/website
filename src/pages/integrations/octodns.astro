@@ -1,0 +1,49 @@
+---
+import Site from '../../layouts/Site.astro';
+import Faq from '../../components/Faq.astro';
+import Soon from '../../components/Soon.astro';
+import Start from '../../components/Start.astro';
+const faq: [string, string][] = [
+    ['octoDNS, Terraform or the command line?', 'octoDNS suits many zones in one workflow, several DNS providers and migrations between them. Terraform fits when DNS is part of a larger infrastructure. The <a href="/integrations/command-line/">command-line client</a> is enough for one account and scripts.'],
+    ['Can octoDNS create the zone as well?', 'Yes, if the key also has the scope zones.write. Without it the zone has to exist in the panel first.'],
+    ['Why does octoDNS refuse my plan?', 'In a zone with ten records or more, octoDNS stops when a plan updates or deletes more than 30 percent of them. Read the plan, and repeat the command with --force if it is what you want.'],
+];
+const config = `# config.yaml
+providers:
+  config:
+    class: octodns.provider.yaml.YamlProvider
+    directory: ./zones
+  nimisto:
+    class: octodns_nimisto.NimistoProvider
+    token: env/NIMISTO_API_TOKEN
+    api_url: https://api.dns.example.com/v1
+
+zones:
+  example.com.:
+    sources: [config]
+    targets: [nimisto]`;
+const zone = `# zones/example.com.yaml
+'':
+  - ttl: 300
+    type: A
+    value: 203.0.113.10
+www:
+  - ttl: 300
+    type: CNAME
+    value: example.com.`;
+---
+<Site title="octoDNS provider for DNS on your own servers – Nimisto" name="octoDNS" crumbs={[['Integrations', '/integrations/']]} faq={faq} description="Keep DNS zones in YAML and apply them to your own nameservers with octoDNS. Set up the Nimisto provider, sync a zone and move zones from another provider.">
+    <header class="wrap head"><h1>DNS zones in YAML with octoDNS</h1><p>octoDNS compares zone files with a DNS provider and applies the difference. With the Nimisto provider it writes to your own nameservers, and it can read from them too: for a backup, or for a move.</p></header>
+    <Soon repository="octodns-nimisto" />
+    <section class="band wrap"><ol class="cards numbered" role="list">
+        <li class="wide"><h2>Install the provider</h2><div class="pair"><div><p>It needs Python 3.9 or later and brings octoDNS with it. Create a key under <strong>Account &gt; API Keys</strong> with <code>zones.read</code>, <code>records.read</code> and <code>records.write</code>.</p></div><pre tabindex="0"><code>{`pip install octodns-nimisto
+export NIMISTO_API_TOKEN=nim_xxxxxxxxxxxxxxxxxxxx`}</code></pre></div></li>
+        <li class="wide"><h2>Connect files and panel</h2><div class="pair"><div><p>The YAML files are the source, Nimisto is the target. The key is read from the environment and stays out of git. Zone names end with a dot.</p></div><pre tabindex="0"><code>{config}</code></pre></div></li>
+        <li class="wide"><h2>Write the zone</h2><div class="pair"><div><p>One file for each zone, with the names in sorted order. The empty name is the domain itself.</p></div><pre tabindex="0"><code>{zone}</code></pre></div></li>
+        <li class="wide"><h2>Plan, then apply</h2><div class="pair"><div><p>The first command only shows what would change. The second one writes it.</p></div><pre tabindex="0"><code>{`octodns-sync --config-file config.yaml
+octodns-sync --config-file config.yaml --doit`}</code></pre></div></li>
+        <li><h2>Move zones in</h2><p>Use the octoDNS provider of your present DNS service as the source and Nimisto as the target. Apply, compare the answers, and then change the nameservers as in the <a href="/guides/move-a-dns-zone/">migration guide</a>.</p></li>
+        <li><h2>Keep a backup</h2><p>Turn it around: with Nimisto as the source and YAML files as the target, octoDNS writes every zone of the account to disk.</p></li>
+    </ol></section>
+    <Faq items={faq} /><Start />
+</Site>

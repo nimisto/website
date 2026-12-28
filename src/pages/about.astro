@@ -1,0 +1,15 @@
+---
+import Site from '../layouts/Site.astro';
+---
+<Site kind="AboutPage" title="About Nimisto – a non-commercial DNS project" name="About the project" description="Who Nimisto is for, why it is free, how it is licensed, how to report a security problem and what you can and cannot expect from the project.">
+    <header class="wrap head"><h1>About the project</h1><p>Nimisto is a non-commercial open-source project. Its aim is a DNS panel that a small team can install in an afternoon and run on its own servers.</p></header>
+    <section class="band wrap"><div class="cards">
+        <div><h2>Free, and staying that way</h2><p>Nimisto is published under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a>. You may use it at work, change it and pass it on. There is no paid edition, no hosted service, no public demo that takes your zones, and no paid support.</p></div>
+        <div><h2>What you can expect</h2><p>The project is maintained in spare time and comes without warranty. Fixes go into the latest release; older versions are not maintained in parallel. Security reports are read first, but there is no guaranteed response time.</p></div>
+        <div><h2>Security reports</h2><p>Please report vulnerabilities privately, as described on the <a href="/docs/security/">security page</a>.</p></div>
+        <div><h2>Contributing</h2><p>Bug reports, translations and patches are welcome. Start with the <a href="/docs/contributing/">contribution guide</a>.</p></div>
+        <div><h2>What it is built with</h2><p>PHP and Symfony, MySQL, Redis, Tailwind CSS and Alpine.js, with <a href="https://www.powerdns.com/">PowerDNS</a> as the DNS server. The <a href="/docs/architecture/system-architecture/">architecture page</a> shows how the parts fit together.</p></div>
+        <div><h2>Who makes it</h2><p>Nimisto is created and maintained by <a href="https://github.com/morozov-alexey">Alexey Morozov</a>, who holds the copyright. Everyone who contributes is listed in the history of the repositories.</p></div>
+        <div><h2>The name</h2><p><em lang="fi">Nimistö</em> is Finnish for a collection of names, which is a fair description of a DNS zone.</p></div>
+    </div></section>
+</Site>

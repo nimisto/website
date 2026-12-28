@@ -1,0 +1,37 @@
+---
+import Site from '../../layouts/Site.astro';
+const terms: [string, string, string][] = [
+    ['a-record', 'A and AAAA record', 'Connects a name to an address: A to IPv4, AAAA to IPv6.'],
+    ['alias', 'ALIAS record', 'Behaves like a CNAME but is allowed at the top of a zone. The nameserver looks up the target and answers with its address. It is not part of the DNS standard and needs support from the server.'],
+    ['apex', 'Apex', 'The name of the zone itself, without anything in front, such as example.com. Panels often write it as @.'],
+    ['authoritative', 'Authoritative nameserver', 'A server that holds a zone and answers from it. A resolver asks it on behalf of the user.'],
+    ['axfr', 'AXFR', 'The full transfer of a zone from a primary to a secondary nameserver, over TCP port 53.'],
+    ['caa', 'CAA record', 'Names the certificate authorities that may issue certificates for a domain.'],
+    ['cname', 'CNAME record', 'Makes one name an alias of another. No other record may stand next to it.'],
+    ['delegation', 'Delegation', 'The entry in the parent zone that says which nameservers are responsible for a domain. You set it at the registrar.'],
+    ['dnssec', 'DNSSEC', 'Signatures over DNS records. A validating resolver can tell whether an answer was changed on the way.'],
+    ['dname', 'DNAME record', 'Redirects everything below a name to another name.'],
+    ['ds', 'DS record', 'The fingerprint of a zone’s key, stored in the parent zone. It links the zone to the chain of trust of DNSSEC.'],
+    ['glue', 'Glue record', 'The address of a nameserver, stored at the registry, for nameservers whose name lies inside the domain they serve.'],
+    ['hidden-primary', 'Hidden primary', 'A primary server that is not listed among the nameservers of the domain. Nimisto works this way when only the secondaries are published.'],
+    ['ksk-zsk', 'KSK and ZSK', 'Key-signing key and zone-signing key. The first signs the keys and matches the DS record, the second signs the records.'],
+    ['mx', 'MX record', 'Names the mail servers of a domain. The lowest number is tried first.'],
+    ['notify', 'NOTIFY', 'A message from the primary to the secondaries that a zone has changed and can be fetched.'],
+    ['ptr', 'PTR record and reverse zone', 'Connects an address to a name. PTR records live in reverse zones such as 113.0.203.in-addr.arpa.'],
+    ['punycode', 'Punycode', 'The way names with letters beyond a to z are written in DNS. münchen.example becomes xn--mnchen-3ya.example.'],
+    ['resolver', 'Resolver', 'A server that finds answers for users and remembers them for a while. Internet providers run them, and there are public ones.'],
+    ['secondary', 'Primary and secondary', 'The primary, formerly master, holds the zone that is edited. Secondaries, formerly slaves, hold copies.'],
+    ['soa', 'SOA record and serial', 'The first record of every zone. Its serial number rises with every change, and secondaries compare it to know when to fetch the zone.'],
+    ['srv', 'SRV record', 'Tells where a service runs, with host, port, priority and weight.'],
+    ['tlsa', 'TLSA record', 'Publishes a certificate in DNS, mostly for mail servers. It needs DNSSEC.'],
+    ['ttl', 'TTL', 'Time to live: the number of seconds a resolver may remember an answer. After a change, old answers stay around for that long.'],
+    ['txt', 'TXT record', 'Free text for machines, used for SPF, DKIM, DMARC and proof of ownership.'],
+    ['zone', 'Zone', 'All records of a domain that are managed together.'],
+];
+const url = 'https://nimisto.org/guides/dns-glossary/';
+const schema = [{ '@type': 'DefinedTermSet', '@id': `${url}#terms`, name: 'DNS glossary', url, hasDefinedTerm: terms.map(([id, name, description]) => ({ '@type': 'DefinedTerm', name, description, url: `${url}#${id}`, inDefinedTermSet: `${url}#terms` })) }];
+---
+<Site title="DNS glossary – records, DNSSEC and zone transfer explained" name="DNS glossary" crumbs={[['Guides', '/guides/']]} description="DNS terms in plain words: A, CNAME, MX, CAA and DS records, delegation, glue, DNSSEC keys, zone transfer, TTL, reverse zones and hidden primary." schema={schema}>
+    <header class="wrap head"><h1>DNS glossary</h1><p>The terms you meet in a DNS panel, each in a sentence or two.</p></header>
+    <section class="band wrap"><dl class="cards three">{terms.map(([id, name, text]) => <div id={id}><dt>{name}</dt><dd>{text}</dd></div>)}</dl></section>
+</Site>

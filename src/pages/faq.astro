@@ -1,0 +1,12 @@
+---
+import Site from '../layouts/Site.astro';
+import Start from '../components/Start.astro';
+import { faq, topics } from '../data/faq';
+---
+<Site title="Nimisto FAQ – questions about the PowerDNS panel" name="Questions and answers" description="Short answers about Nimisto: what it is, what it costs, what it needs, record types, DNSSEC, migration, single sign-on and how it compares." faq={faq.map(({ q, a }) => [q, a])}>
+    <header class="wrap head"><h1>Questions and answers</h1><p>What people ask before they install a DNS panel.</p></header>
+    <section class="band wrap">{Object.entries(topics).map(([id, title]) => (
+        <section class="topic" id={id}><h2>{title}</h2><div class="cards">{faq.filter(({ topic }) => topic === id).map(({ q, a }) => <div><h3>{q}</h3><p set:html={a} /></div>)}</div></section>
+    ))}</section>
+    <Start />
+</Site>

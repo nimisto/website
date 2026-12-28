@@ -1,0 +1,37 @@
+---
+import Site from '../../layouts/Site.astro';
+import Faq from '../../components/Faq.astro';
+import Start from '../../components/Start.astro';
+const title = 'How to set up reverse DNS with PTR records';
+const description = 'Reverse DNS explained: how PTR records work, who controls the zone, how in-addr.arpa and ip6.arpa names are built, and what mail servers expect.';
+const faq: [string, string][] = [
+    ['Why can’t I set the PTR record at my registrar?', 'Because reverse DNS belongs to whoever controls the address, not the domain. Set it at your hosting company, or ask it to delegate the reverse zone to your nameservers.'],
+    ['Can I have a reverse zone for fewer than 256 IPv4 addresses?', 'Yes, with classless delegation as described in RFC 2317, if the provider offers it. Nimisto does not support this; for single addresses let the provider set the PTR record.'],
+    ['May one address have several PTR records?', 'It is allowed, but many programs read only one of them. Use exactly one per address.'],
+    ['Do websites need reverse DNS?', 'No. It matters above all for mail servers, and it makes logs and traceroutes readable.'],
+];
+const names = [
+    ['192.0.2.25', '192.0.2.0/24', '2.0.192.in-addr.arpa', '25'],
+    ['203.0.113.7', '203.0.113.0/24', '113.0.203.in-addr.arpa', '7'],
+    ['2001:db8:1::25', '2001:db8:1::/48', '1.0.0.0.8.b.d.0.1.0.0.2.ip6.arpa', '5.2.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0'],
+];
+---
+<Site title={title} name="Set up reverse DNS" crumbs={[['Guides', '/guides/']]} description={description} faq={faq} article="TechArticle">
+    <header class="wrap head"><h1>{title}</h1><p>Ordinary DNS turns a name into an address. Reverse DNS turns an address back into a name, with a PTR record in a zone of its own. That zone belongs to the owner of the address block, usually your hosting company, which can set the record for you or delegate the zone.</p></header>
+    <section class="band soft"><div class="wrap"><h2>How the names are built</h2><p class="intro">The address is written backwards, because DNS names grow from right to left. IPv4 goes octet by octet under in-addr.arpa, IPv6 digit by digit under ip6.arpa.</p>
+        <div class="table"><table class="stack"><thead><tr><th scope="col">Address</th><th scope="col">Block</th><th scope="col">Reverse zone</th><th scope="col">Name of the record</th></tr></thead><tbody>{names.map(([ip, block, zone, record]) => <tr><th scope="row">{ip}</th><td data-l="Block">{block}</td><td data-l="Reverse zone" style="overflow-wrap:anywhere"><code>{zone}</code></td><td data-l="Record" style="overflow-wrap:anywhere"><code>{record}</code></td></tr>)}</tbody></table></div>
+    </div></section>
+    <section class="band wrap"><h2>Steps</h2><ol class="cards numbered" role="list" style="margin-top:2rem">
+        <li><h3 class="step">Find out who is in charge</h3><p>With one or a few addresses, look for “reverse DNS” or “PTR” in the control panel of your hosting company and enter the name there. You are done.</p></li>
+        <li><h3 class="step">Have the zone delegated</h3><p>With a whole /24, or an IPv6 /48 or /64, ask the owner of the block to delegate the reverse zone to your nameservers.</p></li>
+        <li class="wide"><h3 class="step">Create the zone and the record</h3><div class="pair"><div><p>The PTR record points at a full host name. In Nimisto you choose <strong>DNS Zones &gt; Reverse zone</strong> and enter the address; the panel computes the name of the zone.</p></div><pre tabindex="0"><code>{`# the same with plain PowerDNS
+pdnsutil zone create 2.0.192.in-addr.arpa ns1.example.net
+pdnsutil rrset add 2.0.192.in-addr.arpa \\
+  25.2.0.192.in-addr.arpa PTR 3600 mail.example.com
+pdns_control rediscover`}</code></pre></div></li>
+        <li class="wide"><h3 class="step">Check both directions</h3><div class="pair"><div><p>The name must lead back to the same address. Large mail providers ask for exactly this match before they accept mail, and the name should also be the one your mail server greets with.</p></div><pre tabindex="0"><code>{`dig -x 192.0.2.25 +short        # mail.example.com.
+dig mail.example.com A +short   # 192.0.2.25`}</code></pre></div></li>
+    </ol></section>
+    <section class="band soft"><div class="wrap two"><div><h2>IPv6</h2><p>Give a PTR record to the addresses that send mail or run services. Nobody fills an IPv6 block completely: a single /64 has more addresses than you could ever list.</p></div><div><h2>Sources</h2><ul><li><a href="https://www.rfc-editor.org/rfc/rfc1035#section-3.5">RFC 1035, section 3.5: in-addr.arpa</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc3596#section-2.5">RFC 3596, section 2.5: ip6.arpa</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc2317">RFC 2317: classless delegation</a></li><li><a href="https://support.google.com/mail/answer/81126">Google: requirements for mail senders</a></li></ul></div></div></section>
+    <Faq items={faq} /><Start title="Reverse zones without arithmetic" />
+</Site>

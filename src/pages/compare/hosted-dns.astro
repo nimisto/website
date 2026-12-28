@@ -1,0 +1,33 @@
+---
+import Site from '../../layouts/Site.astro';
+import Matrix from '../../components/Matrix.astro';
+import Faq from '../../components/Faq.astro';
+import Start from '../../components/Start.astro';
+const rows: [string, string, string][] = [
+    ['Who runs the nameservers', 'You', 'The provider'],
+    ['Network', 'As many unicast servers as you install', 'Usually worldwide anycast'],
+    ['Cost', 'Your servers, whatever the number of zones and queries', 'Depends: Route 53 charges per hosted zone and per million queries'],
+    ['Where the data is', 'On servers you choose', 'In the provider’s network'],
+    ['Accounts for your customers', 'Built in, with limits', 'You build them on the provider’s API'],
+    ['Your own nameserver names', 'Yes', 'Depends on provider and plan'],
+    ['Upkeep', 'Updates, monitoring and backups are yours', 'None'],
+    ['Attacks', 'As much as your servers and hosting company can take', 'Absorbed by a large network'],
+    ['Traffic steering by location or health', 'No', 'Offered by many providers'],
+    ['Way out', 'Zone files and open source', 'Zone files in most cases; special record types do not travel'],
+];
+const faq: [string, string][] = [
+    ['Is it cheaper to host DNS yourself?', 'It depends on the number of zones. Amazon Route 53 lists 0.50 US dollars a month for each of the first 25 hosted zones, 0.10 for each further one, and 0.40 per million standard queries (December 2026). With hundreds of zones, three small servers can cost less, but their upkeep takes your time.'],
+    ['Is self-hosted DNS reliable enough?', 'It can be, if at least two nameservers stand in different networks and somebody watches them. A single server is not enough. What self-hosting does not give you is a worldwide anycast network and the capacity to absorb large attacks.'],
+    ['Can I combine both?', 'In one direction. If the provider allows zone transfers, Nimisto can hold the zone as a secondary and answer alongside it. The other way round does not work: Nimisto transfers its zones only to nameservers that are managed in the panel.'],
+];
+---
+<Site title="Self-hosted DNS vs Cloudflare and Route 53 – Nimisto" name="Hosted DNS" crumbs={[['Compare', '/compare/']]} article="Article" faq={faq} description="Run your own nameservers with Nimisto, or rent DNS from Cloudflare or Amazon Route 53? An honest look at cost, network, upkeep, control and attacks.">
+    <header class="wrap head"><h1>Self-hosted or hosted DNS?</h1><p>Services such as Cloudflare and Amazon Route 53 answer from a worldwide network and need no upkeep. Your own nameservers give you control over data, names and accounts, at a cost that does not grow with each zone. For a single website, hosted DNS is almost always the sensible choice.</p></header>
+    <section class="band wrap"><Matrix other="Hosted DNS" rows={rows} /><p class="intro" style="font-size:.9375rem">Prices from the <a href="https://aws.amazon.com/route53/pricing/">Route 53 price list</a>, read in December 2026.</p></section>
+    <section class="band soft"><div class="wrap two">
+        <div><h2>Run your own if</h2><ul><li>DNS is part of what you offer to customers</li><li>you have many zones with ordinary traffic</li><li>rules or contracts say where the data must be</li><li>you already operate servers and monitoring</li></ul></div>
+        <div><h2>Rent it if</h2><ul><li>you have a handful of domains</li><li>visitors all over the world need the fastest answer</li><li>you expect large attacks</li><li>nobody can look after servers</li></ul></div>
+    </div></section>
+    <Faq items={faq} />
+    <Start />
+</Site>

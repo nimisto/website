@@ -1,0 +1,48 @@
+---
+import Site from '../../layouts/Site.astro';
+import List, { type Item } from '../../components/List.astro';
+import Start from '../../components/Start.astro';
+const groups: [string, Item[]][] = [
+    ['Infrastructure as code', [
+        ['cube', 'Terraform', 'Zones, records and DNSSEC as resources, in the same plan as the servers they point at.', '/integrations/terraform/'],
+        ['layers', 'octoDNS', 'Keep zones in YAML, apply them to Nimisto, or read them from it. Works as source and target.', '/integrations/octodns/'],
+        ['file', 'nimisto apply', 'The command-line client compares a YAML file with the panel and applies the difference. A dry run is the default, and deleting needs an extra flag.', '/integrations/command-line/#dns-as-code'],
+    ]],
+    ['Certificates', [
+        ['certificate', 'Certbot', 'A DNS plugin for Let’s Encrypt, wildcards included.', '/integrations/acme-dns-01/'],
+        ['terminal', 'acme.sh', 'A hook for the shell client.', '/integrations/acme-dns-01/'],
+        ['code', 'Other clients', 'Any ACME client that can run a command uses the hook of the command-line client.', '/integrations/acme-dns-01/'],
+    ]],
+    ['Your own systems', [
+        ['code', 'REST API', 'JSON over HTTPS, with scoped keys, limits per group and stable error codes.', '/docs/api/api-reference/'],
+        ['bell', 'Webhooks', 'Signed messages about zones, records, DNSSEC and health. They also feed n8n, Make or Zapier.', '/docs/features/webhooks/'],
+        ['terminal', 'Command line', 'One binary for Linux, macOS and Windows, with table, JSON, YAML and CSV output.', '/integrations/command-line/'],
+        ['window', 'ISPmanager', 'The panel answers the DNSmanager API, so ISPmanager can hand its zones over.', '/integrations/ispmanager/'],
+    ]],
+];
+const tf = `terraform {
+  required_providers {
+    nimisto = {
+      source = "nimisto/nimisto"
+    }
+  }
+}
+
+resource "nimisto_zone" "example" {
+  name = "example.com"
+}
+
+resource "nimisto_record" "www" {
+  zone_id = nimisto_zone.example.id
+  name    = "www"
+  type    = "A"
+  content = "203.0.113.10"
+  ttl     = 300
+}`;
+---
+<Site kind="CollectionPage" title="Nimisto integrations – Terraform, Certbot, octoDNS, API" name="Integrations" description="Connect Nimisto to Terraform, octoDNS, Certbot, acme.sh and ISPmanager, or use the REST API, webhooks and the command-line client.">
+    <header class="wrap head"><h1>Integrations</h1><p>Nimisto has a REST API, and everything on this page is built on it. An API key carries only the scopes you choose, so a certificate client cannot delete a zone.</p></header>
+    <section class="band wrap">{groups.map(([title, items], i) => <div style={i ? 'margin-top:4rem' : ''}><h2>{title}</h2><List items={items} /></div>)}</section>
+    <section class="band soft"><div class="wrap two"><div><h2>Zones as Terraform resources</h2><p class="intro">Put the address of your panel’s API and a key into the environment. The record is then created in the same run as the server it points at.</p><p style="margin-top:1rem"><a href="/integrations/terraform/">Set up the Terraform provider</a></p></div><pre tabindex="0"><code>{tf}</code></pre></div></section>
+    <Start />
+</Site>

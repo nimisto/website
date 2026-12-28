@@ -1,0 +1,15 @@
+---
+import Site from '../layouts/Site.astro';
+import Shot from './Shot.astro';
+import Faq from './Faq.astro';
+import List, { type Item } from './List.astro';
+import Start from './Start.astro';
+interface Props { title: string; name: string; description: string; h1: string; lead: string; image: ImageMetadata; alt: string; needs: Item[]; steps: string[]; stepsTitle: string; faq: [string, string][] }
+const { title, name, description, h1, lead, image, alt, needs, steps, stepsTitle, faq } = Astro.props;
+---
+<Site title={title} name={name} description={description} faq={faq}>
+    <header class="wrap head"><h1>{h1}</h1><p>{lead}</p></header>
+    <section class="band wrap"><Shot src={image} alt={alt} eager sizes="(min-width: 1240px) 1200px, 100vw" /><List items={needs} level="h2" /></section>
+    <section class="band soft"><div class="wrap"><h2>{stepsTitle}</h2><ol class="steps" role="list">{steps.map((step) => <li set:html={step} />)}</ol></div></section>
+    <Faq items={faq} /><Start />
+</Site>

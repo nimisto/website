@@ -1,0 +1,22 @@
+---
+import Site from '../../layouts/Site.astro';
+import List, { type Item } from '../../components/List.astro';
+import Start from '../../components/Start.astro';
+const powerdns: Item[] = [
+    ['cube', 'PowerDNS with a web interface in Docker', 'Start the official image, create a zone, open the API and choose a panel.', '/guides/powerdns-docker/'],
+    ['transfer', 'Primary and secondary PowerDNS', 'Zone transfers between two servers, and why a change sometimes does not arrive.', '/guides/powerdns-primary-secondary/'],
+    ['shield', 'Turn on DNSSEC', 'Sign a zone, publish the DS record and check the chain of trust.', '/guides/dnssec/'],
+];
+const general: Item[] = [
+    ['servers', 'Run your own nameservers', 'What you need, in which order to set it up, and common mistakes.', '/guides/run-your-own-nameservers/'],
+    ['exchange', 'Move a zone without downtime', 'Copy, compare, change the delegation, and wait two days.', '/guides/move-a-dns-zone/'],
+    ['reverse', 'Set up reverse DNS', 'PTR records for IPv4 and IPv6, and who has to delegate the zone.', '/guides/reverse-dns/'],
+    ['script', 'DNS glossary', 'The terms, from A record to zone transfer, in plain words.', '/guides/dns-glossary/'],
+];
+---
+<Site kind="CollectionPage" title="DNS and PowerDNS guides for your own nameservers" name="Guides" description="Practical guides to authoritative DNS: PowerDNS in Docker, primary and secondary servers, DNSSEC, reverse DNS, moving zones, and a glossary.">
+    <header class="wrap head"><h1>DNS and PowerDNS guides</h1><p>How to run authoritative DNS yourself, step by step. The commands work with any PowerDNS server. Where Nimisto does the step for you, the guide says so.</p></header>
+    <section class="band wrap"><h2>PowerDNS</h2><List items={powerdns} /></section>
+    <section class="band soft"><div class="wrap"><h2>Authoritative DNS in general</h2><List items={general} /></div></section>
+    <Start />
+</Site>

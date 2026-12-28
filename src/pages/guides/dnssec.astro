@@ -1,0 +1,41 @@
+---
+import Site from '../../layouts/Site.astro';
+import Faq from '../../components/Faq.astro';
+import Start from '../../components/Start.astro';
+const title = 'How to turn on DNSSEC for your domain';
+const description = 'Sign a zone, enter the DS record at the registrar and check the result: DNSSEC step by step with PowerDNS commands, and how to turn it off without an outage.';
+const faq: [string, string][] = [
+    ['What is a DS record?', 'The DS record is a fingerprint of your key. It stands in the zone above yours, for example in .com, and you enter it at your registrar. It tells resolvers that your zone is signed and with which key.'],
+    ['What happens if the DS record is wrong?', 'Validating resolvers then treat every answer from your zone as forged and return SERVFAIL. The domain is unreachable for their users until the record is corrected and the old one has left the caches.'],
+    ['How do I turn DNSSEC off safely?', 'Remove the DS record at the registrar first. Wait until its TTL has passed, usually a day. Only then remove the signatures from the zone.'],
+    ['Which algorithm should I use?', 'ECDSA P-256, algorithm 13. Its signatures are small, resolvers support it widely, and it is the default of PowerDNS.'],
+    ['Does DNSSEC encrypt DNS queries?', 'No. It proves that an answer is genuine and complete. Encryption between a device and its resolver is the job of DNS over TLS or DNS over HTTPS.'],
+];
+---
+<Site title={title} name="Turn on DNSSEC" crumbs={[['Guides', '/guides/']]} description={description} faq={faq} article="TechArticle">
+    <header class="wrap head"><h1>{title}</h1><p>DNSSEC signs the answers of your nameservers, so that nobody on the way can change them. You sign the zone, wait until every nameserver has the signatures, and then enter the DS record at your registrar. The order matters: a DS record without a signed zone takes the domain offline.</p></header>
+    <section class="band wrap"><ol class="cards numbered" role="list">
+        <li class="wide"><h2>Sign the zone</h2><div class="pair"><div><p>On PowerDNS one command creates the key. The other three bring the signatures to the secondaries. Older versions call the first two <code>secure-zone</code> and <code>rectify-zone</code>.</p><p>In Nimisto this is the button <strong>Enable DNSSEC</strong> on the page of the zone.</p></div><pre tabindex="0"><code>{`pdnsutil zone secure example.com
+pdnsutil zone rectify example.com
+pdnsutil zone increase-serial example.com
+pdns_control purge 'example.com$'
+pdns_control notify example.com`}</code></pre></div></li>
+        <li class="wide"><h2>Check every nameserver</h2><div class="pair"><div><p>Each one must return a line with RRSIG next to the address. If one does not, stop here and look at the zone transfer first.</p></div><pre tabindex="0"><code>{`dig @ns1.example.net example.com SOA +dnssec +short
+dig @ns2.example.net example.com SOA +dnssec +short`}</code></pre></div></li>
+        <li class="wide"><h2>Enter the DS record at the registrar</h2><div class="pair"><div><p>Registrars ask either for the whole record or for its four parts: key tag, algorithm, digest type and digest. Use the SHA-256 digest, type 2. Some want the DNSKEY instead and compute the DS record themselves.</p></div><pre tabindex="0"><code>{`pdnsutil zone export-ds example.com
+# example.com. IN DS 23039 13 2 3f2eff22b5c583a6…
+#                    │     │  │ └ digest
+#                    │     │  └ digest type: 2 = SHA-256
+#                    │     └ algorithm: 13 = ECDSA P-256
+#                    └ key tag`}</code></pre></div></li>
+        <li class="wide"><h2>Check the chain of trust</h2><div class="pair"><div><p>Ask a validating resolver. The flag <code>ad</code> in the answer means that it checked the signatures and they are right. <code>SERVFAIL</code> means that something does not fit: remove the DS record and compare it with the key.</p></div><pre tabindex="0"><code>{`dig @9.9.9.9 example.com SOA +dnssec | grep flags
+# ;; flags: qr rd ra ad; …`}</code></pre></div></li>
+        <li><h2>Replace a key later</h2><p>Publish the new key next to the old one, change the DS record, wait for its TTL, and only then remove the old key. Nimisto keeps both keys signing until you confirm the new DS record. ECDSA keys do not expire, so there is no need to do it often.</p></li>
+        <li><h2>Before you move the domain</h2><p>New nameservers usually sign with new keys. Turn DNSSEC off before the move and on again afterwards, as described in <a href="/guides/move-a-dns-zone/">moving a zone without downtime</a>.</p></li>
+    </ol></section>
+    <section class="band soft"><div class="wrap two">
+        <div><h2>In Nimisto</h2><p>One button signs the zone, and the signed zone goes to all nameservers of the group by itself. The page then shows the DS record in the fields that registrars ask for, ready to copy. See <a href="/features/">all features</a>.</p></div>
+        <div><h2>Sources</h2><ul><li><a href="https://doc.powerdns.com/authoritative/dnssec/pdnsutil.html">PowerDNS: DNSSEC with pdnsutil</a></li><li><a href="https://www.iana.org/assignments/dns-sec-alg-numbers/dns-sec-alg-numbers.xhtml">IANA: DNSSEC algorithm numbers</a></li><li><a href="https://www.rfc-editor.org/rfc/rfc6781">RFC 6781: DNSSEC operational practices</a></li></ul></div>
+    </div></section>
+    <Faq items={faq} /><Start title="DNSSEC with one button" />
+</Site>

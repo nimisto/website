@@ -1,0 +1,65 @@
+name: Publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      APP_DIR: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the sitemap takes its dates from the history
+      - run: echo "APP_REF=$(cat app-ref)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/app
+          ref: ${{ env.APP_REF }}
+          path: app
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Bing, and with it the assistants that search there, learn at once which pages changed. Google reads the sitemap.
+  announce:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          KEY: 9918dd2d5a34182c4e09a213f3ca10dd
+        run: |
+          curl -fsS https://nimisto.org/sitemap-0.xml | grep -oE '<loc>[^<]+' | cut -c6- \
+            | jq -Rn --arg key "$KEY" '{host: "nimisto.org", key: $key, urlList: [inputs]}' \
+            | curl -fsS -H 'Content-Type: application/json' --data-binary @- https://api.indexnow.org/indexnow

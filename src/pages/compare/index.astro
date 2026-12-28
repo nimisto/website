@@ -1,0 +1,31 @@
+---
+import Site from '../../layouts/Site.astro';
+import List, { type Item } from '../../components/List.astro';
+import Start from '../../components/Start.astro';
+const rows = [
+    ['What it is', 'Panel, primary PowerDNS and nameserver installer', 'Panel for a PowerDNS you run', 'Panel for a PowerDNS you run', 'Panel for a PowerDNS you run', 'A service you rent'],
+    ['Licence', 'Apache 2.0', 'GPL 3.0', 'MIT', 'MIT', 'Proprietary'],
+    ['Limits per customer', 'Zones, records, API requests', 'Not in 4.5; zone limits announced for 4.6', 'Not listed', 'Not listed', 'Set by the provider'],
+    ['Single sign-on', 'No', 'LDAP, SAML, OpenID Connect', 'LDAP, SAML, OAuth, OpenID Connect', 'LDAP, SAML, OpenID Connect', 'Depends on the provider'],
+    ['Webhooks', 'Yes, signed', 'Not listed', 'Not listed', 'Not listed', 'Depends on the provider'],
+    ['ISPmanager API', 'Yes', 'Not listed', 'Not listed', 'Not listed', 'No'],
+    ['Best for', 'Giving DNS accounts to customers or teams', 'Companies with single sign-on and an existing PowerDNS', 'Teams with an existing PowerDNS and Python know-how', 'Teams with fine-grained roles and passkeys', 'Worldwide anycast without own servers'],
+];
+const heads = ['Nimisto', 'Poweradmin', 'PowerDNS-Admin', 'PowerDNS-AuthAdmin', 'Hosted DNS'];
+const pages: Item[] = [
+    ['key', 'Nimisto and Poweradmin', 'A mature PHP panel with many sign-in methods and 43 languages.', '/compare/poweradmin/'],
+    ['people', 'Nimisto and PowerDNS-Admin', 'A Python panel with role-based access to zones.', '/compare/powerdns-admin/'],
+    ['key', 'Nimisto and PowerDNS-AuthAdmin', 'A TypeScript panel with roles, single sign-on and passkeys.', '/compare/powerdns-authadmin/'],
+    ['cloud', 'Nimisto and hosted DNS', 'Own servers, or Cloudflare and Amazon Route 53.', '/compare/hosted-dns/'],
+];
+---
+<Site kind="CollectionPage" title="PowerDNS web interfaces compared: 4 open-source panels" name="Compare" description="Which web interface for PowerDNS? Nimisto, Poweradmin, PowerDNS-Admin, PowerDNS-AuthAdmin and hosted DNS: licence, limits, sign-in, API and webhooks.">
+    <header class="wrap head"><h1>PowerDNS web interfaces compared</h1><p>PowerDNS comes with an API but without a web interface for editing zones. Four open-source panels fill the gap in different ways, and renting DNS from a provider is another. In short: take Nimisto to give accounts to others, Poweradmin, PowerDNS-Admin or PowerDNS-AuthAdmin for single sign-on over an existing server, and a hosted service for anycast.</p></header>
+    <section class="band wrap">
+        <div class="table" style="margin:0"><table class="stack"><thead><tr><th scope="col">Property</th>{heads.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+            <tbody>{rows.map(([property, ...cells]) => <tr><th scope="row">{property}</th>{cells.map((cell, i) => <td data-l={heads[i]}>{cell}</td>)}</tr>)}</tbody></table></div>
+        <p class="intro" style="font-size:.9375rem">From the projects’ own documentation, read in December 2026. “Not listed” means that we found no mention of it there. Corrections are welcome on GitHub.</p>
+        <List items={pages} level="h2" />
+    </section>
+    <Start />
+</Site>

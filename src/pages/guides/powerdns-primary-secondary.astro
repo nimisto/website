@@ -1,0 +1,59 @@
+---
+import Site from '../../layouts/Site.astro';
+import Faq from '../../components/Faq.astro';
+import Start from '../../components/Start.astro';
+const title = 'How to set up a PowerDNS primary and secondary';
+const description = 'Replicate zones between two PowerDNS servers with AXFR and NOTIFY: settings for both sides, commands for 5.x and 4.x, and why changes sometimes do not arrive.';
+const faq: [string, string][] = [
+    ['Why does my PowerDNS secondary not update?', 'Most often because the primary still answers with the old serial from its cache. pdnsutil writes to the database behind the server’s back, so run “pdns_control purge” for the zone before “pdns_control notify”. Other reasons: the serial was not raised, allow-axfr-ips lacks the secondary, or a firewall blocks port 53 over TCP.'],
+    ['What is the difference between master/slave and primary/secondary?', 'Only the name. PowerDNS renamed the settings in version 4.5.0 and removed the old names in 4.9.0.'],
+    ['Should I replicate with AXFR or with the database?', 'Both work. Zone transfers are the DNS standard, need no database connection between the sites and let you mix different DNS servers. Database replication copies everything at once, DNSSEC keys included, but ties the servers to one database.'],
+    ['Does the secondary need the DNSSEC keys?', 'No. With zone transfers the primary signs and the secondary receives the finished signatures.'],
+];
+const commands = [
+    ['Create a zone', 'pdnsutil zone create', 'pdnsutil create-zone'],
+    ['Make it a primary zone', 'pdnsutil zone set-kind ZONE primary', 'pdnsutil set-kind ZONE primary'],
+    ['Create the copy', 'pdnsutil zone create-secondary ZONE IP', 'pdnsutil create-secondary-zone ZONE IP'],
+    ['Raise the serial', 'pdnsutil zone increase-serial', 'pdnsutil increase-serial'],
+    ['Check a zone', 'pdnsutil zone check', 'pdnsutil check-zone'],
+];
+---
+<Site title={title} name="Primary and secondary PowerDNS" crumbs={[['Guides', '/guides/']]} description={description} faq={faq} article="TechArticle">
+    <header class="wrap head"><h1>{title}</h1><p>The primary holds the zone you edit. When it changes, the primary sends a NOTIFY, and the secondary fetches a copy by zone transfer (AXFR). You need three settings on the primary, two on the secondary, and the zone on both. In the examples the primary is 192.0.2.1 and the secondary 198.51.100.1.</p></header>
+    <section class="band wrap"><ol class="cards numbered" role="list">
+        <li class="wide"><h2>Configure the primary</h2><div class="pair"><div><p><code>allow-axfr-ips</code> lists who may copy zones; by default that is only the server itself. <code>also-notify</code> sends a NOTIFY to the secondary even if it is not in the NS records.</p></div><pre tabindex="0"><code>{`# /etc/powerdns/pdns.d/replication.conf on 192.0.2.1
+primary=yes
+allow-axfr-ips=127.0.0.1,198.51.100.1
+also-notify=198.51.100.1
+default-soa-content=ns1.example.net hostmaster.@ 0 10800 3600 604800 3600`}</code></pre></div></li>
+        <li class="wide"><h2>Configure the secondary</h2><div class="pair"><div><p>Accept a NOTIFY only from the primary. Restart both servers after changing the settings, and open port 53 for UDP and TCP between them.</p></div><pre tabindex="0"><code>{`# /etc/powerdns/pdns.d/replication.conf on 198.51.100.1
+secondary=yes
+allow-notify-from=192.0.2.1`}</code></pre></div></li>
+        <li class="wide"><h2>Create the zone on both sides</h2><div class="pair"><div><p>On the primary the zone must be of the kind <em>primary</em>, otherwise no NOTIFY is sent. On the secondary you give the address of the primary.</p><p><code>rediscover</code> makes the running server see the new zone at once. Until then the primary refuses questions about it.</p></div><pre tabindex="0"><code>{`# on the primary
+pdnsutil zone create example.com ns1.example.net
+pdnsutil rrset add example.com example.com NS 3600 ns2.example.net
+pdnsutil rrset add example.com www.example.com A 3600 192.0.2.10
+pdnsutil zone set-kind example.com primary
+pdnsutil zone increase-serial example.com
+pdns_control rediscover
+
+# on the secondary
+pdnsutil zone create-secondary example.com 192.0.2.1
+pdns_control rediscover
+pdns_control retrieve example.com`}</code></pre></div></li>
+        <li class="wide"><h2>Publish a change</h2><div class="pair"><div><p>The trap is the cache. <code>pdnsutil</code> writes to the database, but the running server goes on answering from memory for a while. The secondary asks for the serial, gets the old one and does nothing. So clear the cache before you notify.</p><p>Changes through the HTTP API need none of this: the server clears its cache and raises the serial by itself.</p></div><pre tabindex="0"><code>{`pdnsutil rrset add example.com new.example.com A 3600 192.0.2.11
+pdnsutil zone increase-serial example.com
+pdns_control purge 'example.com$'
+pdns_control notify example.com`}</code></pre></div></li>
+        <li class="wide"><h2>Check it</h2><div class="pair"><div><p>Both servers must show the same serial, the third value of the SOA record. A zone transfer from anywhere else must fail.</p></div><pre tabindex="0"><code>{`dig @192.0.2.1    example.com SOA +short
+dig @198.51.100.1 example.com SOA +short
+dig @192.0.2.1    example.com AXFR   # “Transfer failed.”`}</code></pre></div></li>
+    </ol></section>
+    <section class="band soft"><div class="wrap"><h2>Commands before and after version 5.0</h2><p class="intro">Version 5.0 changed the order of the words. The old form still works.</p>
+        <div class="table"><table class="stack"><thead><tr><th scope="col">Task</th><th scope="col">5.x</th><th scope="col">4.x</th></tr></thead><tbody>{commands.map(([task, now, old]) => <tr><th scope="row">{task}</th><td data-l="5.x"><code>{now}</code></td><td data-l="4.x"><code>{old}</code></td></tr>)}</tbody></table></div></div></section>
+    <section class="band wrap two">
+        <div><h2>With Nimisto</h2><p>You add a nameserver once, and from then on the panel creates every zone on it, sends the NOTIFY and reports a server that does not answer. <a href="/docs/secondary-nameservers/">One script</a> prepares the server.</p></div>
+        <div><h2>Sources</h2><p>Tried with two servers of version 5.1.8. Read more in the PowerDNS documentation:</p><ul><li><a href="https://doc.powerdns.com/authoritative/modes-of-operation.html">Modes of operation</a></li><li><a href="https://doc.powerdns.com/authoritative/settings.html">Settings</a></li><li><a href="https://doc.powerdns.com/authoritative/upgrading.html">Upgrade notes with the old and new commands</a></li></ul></div>
+    </section>
+    <Faq items={faq} /><Start title="Let the panel keep the servers in step" />
+</Site>

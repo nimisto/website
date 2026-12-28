@@ -1,0 +1,26 @@
+---
+import Site from '../../layouts/Site.astro';
+import Faq from '../../components/Faq.astro';
+import Start from '../../components/Start.astro';
+const title = 'How to move a DNS zone without downtime';
+const description = 'Move a domain’s DNS to new nameservers with no outage: lower TTLs, copy the zone, compare the answers, change the delegation, and handle DNSSEC safely.';
+const faq: [string, string][] = [
+    ['How long does it take until a new nameserver is used?', 'Usually a few hours, at most about two days. Resolvers remember the old nameservers for the time given in the parent zone, which is up to 48 hours for many endings. That is why both sides must answer the same until then.'],
+    ['Will email be lost during the move?', 'Not if both nameservers have the same MX records. A sending server that finds no answer tries again later.'],
+    ['Do I have to transfer the domain?', 'No. The domain stays with the registrar. Only the nameservers in its settings change.'],
+];
+---
+<Site title={title} name="Move a zone without downtime" crumbs={[['Guides', '/guides/']]} description={description} faq={faq} article="TechArticle">
+    <header class="wrap head"><h1>{title}</h1><p>The trick is to have the old and the new nameservers give the same answers while the world changes over. Copy the zone, compare, change the nameservers at the registrar, and leave the old zone alone for two days.</p></header>
+    <section class="band wrap"><ol class="cards numbered" role="list">
+        <li><h2>Turn DNSSEC off at the old side</h2><p>If the domain is signed, remove the DS record at the registrar first and wait until its TTL has passed, usually a day. New servers sign with new keys, and an old DS record would make the domain unreachable.</p></li>
+        <li><h2>Lower the TTLs</h2><p>A day before the move, set the TTL of the important records to 300 seconds at the present provider. Mistakes can then be corrected within minutes.</p></li>
+        <li class="wide"><h2>Copy the zone</h2><div class="pair"><div><p>Export the zone at the present provider as a BIND zone file. Import it in the panel under <strong>DNS Zones &gt; Import Zone</strong>, or on the command line, where you can try it without changes first. SOA and nameserver records are left out, because the new side has its own.</p><p>If the provider has no export, create the zone and enter the records by hand. Do not rely on a secondary zone for the move: it needs the old server as its source for as long as it exists.</p></div><pre tabindex="0"><code>{`nimisto zone import example.com ./example.com.zone --dry-run
+nimisto zone import example.com ./example.com.zone`}</code></pre></div></li>
+        <li class="wide"><h2>Compare the answers</h2><div class="pair"><div><p>Ask both sides for the records that matter, and for names that are easy to forget: mail, SPF, DKIM, DMARC and verification records.</p><p>Many providers do not export special types such as redirects or aliases. Recreate them by hand.</p></div><pre tabindex="0"><code>{`dig @old-ns.example.org example.com MX +short
+dig @ns1.example.net   example.com MX +short`}</code></pre></div></li>
+        <li><h2>Change the nameservers</h2><p>Enter the new nameservers at the registrar. From now on make every change on <strong>both</strong> sides, or better none at all.</p></li>
+        <li><h2>Wait, then clean up</h2><p>Keep the old zone for at least 48 hours. Then delete it, raise the TTLs again, and <a href="/guides/dnssec/">turn DNSSEC on</a> at the new side with the new DS record at the registrar.</p></li>
+    </ol></section>
+    <Faq items={faq} /><Start title="A new home for your zones" />
+</Site>

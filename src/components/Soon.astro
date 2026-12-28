@@ -1,0 +1,10 @@
+---
+/**
+ * Says what of a client can be fetched: nothing before the first release of the panel, the source code after it,
+ * and the package once its repository is listed in `released`.
+ */
+import { github, released, version } from '../data/site';
+interface Props { repository: string }
+const { repository } = Astro.props;
+---
+<section class="wrap" style="margin-top:2rem"><p class="note">{version && released.includes(repository) ? <>Source, releases and every option: <a href={github(repository)}>nimisto/{repository} on GitHub</a>.</> : version ? <>Not released yet: the package cannot be installed from its registry. The source code is at <a href={github(repository)}>nimisto/{repository} on GitHub</a>; this page shows how it will be used.</> : 'Not published yet. The package and its source code appear together with the first release of Nimisto; this page shows how it will be used.'}</p></section>

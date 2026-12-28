@@ -1,0 +1,33 @@
+---
+interface Props { items: [string, string][]; title?: string }
+const { items, title = 'Questions and answers' } = Astro.props;
+---
+<section class="band wrap faq" id="faq">
+    <h2>{title}</h2>
+    <div>{items.map(([q, a]) => <details><summary><h3>{q}</h3></summary><p set:html={a} /></details>)}</div>
+</section>
+<script>
+    // Opens and closes an answer smoothly. Without JavaScript, or when the visitor wants less motion, it switches at once.
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+    for (const item of document.querySelectorAll<HTMLDetailsElement>('.faq details')) {
+        const summary = item.querySelector('summary')!;
+        let running: Animation | undefined;
+
+        summary.addEventListener('click', (event) => {
+            if (calm.matches) return;
+            event.preventDefault();
+            const closing = item.open && !item.classList.contains('closing');
+            const from = item.offsetHeight; // Mid-way when clicked again during the animation
+            running?.cancel();
+            item.open = true;
+            item.classList.toggle('closing', closing);
+            const to = closing ? summary.offsetHeight + item.offsetHeight - item.clientHeight : item.offsetHeight;
+            running = item.animate({ height: [`${from}px`, `${to}px`], overflow: ['clip', 'clip'] }, { duration: 280, easing: 'cubic-bezier(0.3, 0, 0.2, 1)' });
+            running.onfinish = () => {
+                if (closing) item.open = false;
+                item.classList.remove('closing');
+            };
+        });
+    }
+</script>

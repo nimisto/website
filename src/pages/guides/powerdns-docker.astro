@@ -1,0 +1,58 @@
+---
+import Site from '../../layouts/Site.astro';
+import Faq from '../../components/Faq.astro';
+import Start from '../../components/Start.astro';
+const title = 'How to run PowerDNS with a web interface in Docker';
+const description = 'Run the official PowerDNS Authoritative image in Docker, create a zone with pdnsutil, open the HTTP API safely and add a web interface. Tested with 5.1.8.';
+const faq: [string, string][] = [
+    ['Does PowerDNS have a web interface?', 'Not for editing zones. The built-in webserver shows statistics and serves the HTTP API. To edit zones in a browser you add a panel that uses this API or the database, such as Nimisto, Poweradmin, PowerDNS-Admin or PowerDNS-AuthAdmin.'],
+    ['Which port does the PowerDNS API use?', 'Port 8081. Requests go to /api/v1 and carry the key in the X-API-Key header.'],
+    ['Why does PowerDNS answer REFUSED for a zone I just created?', 'The running server keeps a list of its zones in a cache. After creating a zone with pdnsutil, run “pdns_control rediscover”. Zones created through the HTTP API are known at once.'],
+    ['Is the PowerDNS Authoritative Server a resolver?', 'No. It only answers for the zones it holds. Looking up other people’s domains is the job of a resolver, such as the separate PowerDNS Recursor.'],
+];
+---
+<Site title={title} name="PowerDNS in Docker" crumbs={[['Guides', '/guides/']]} description={description} faq={faq} article="TechArticle">
+    <header class="wrap head"><h1>{title}</h1><p>PowerDNS publishes a Docker image that starts with a SQLite database and needs one variable for the API. A web interface is a separate program that talks to this API. This guide starts the server, creates a zone and shows which panels there are.</p></header>
+    <section class="band wrap"><ol class="cards numbered" role="list">
+        <li class="wide"><h2>Start the server</h2><div class="pair"><div><p>The number in the name of the image is the version: <code>pdns-auth-51</code> is 5.1. The variable <code>PDNS_AUTH_API_KEY</code> sets the key and turns the API on.</p><p>In this image the API accepts connections from every address. Publish port 8081 on <strong>127.0.0.1</strong> only, as here. Whoever has the key can change every zone.</p><p>The first line of the configuration sets what new zones carry in their SOA record. Without it they name <code>a.misconfigured.dns.server.invalid</code> as their server.</p></div><pre tabindex="0"><code>{`mkdir pdns && cd pdns
+cat > soa.conf <<'EOF'
+default-soa-content=ns1.example.net hostmaster.@ 0 10800 3600 604800 3600
+EOF
+cat > compose.yaml <<'EOF'
+services:
+  pdns:
+    image: powerdns/pdns-auth-51
+    restart: unless-stopped
+    environment:
+      PDNS_AUTH_API_KEY: \${PDNS_API_KEY:?}
+    ports:
+      - "53:53/udp"
+      - "53:53/tcp"
+      - "127.0.0.1:8081:8081"
+    volumes:
+      - data:/var/lib/powerdns
+      - ./soa.conf:/etc/powerdns/pdns.d/soa.conf:ro
+volumes:
+  data:
+EOF
+echo "PDNS_API_KEY=$(openssl rand -hex 24)" > .env
+docker compose up -d`}</code></pre></div></li>
+        <li class="wide"><h2>Create a zone</h2><div class="pair"><div><p>Since version 5.0 the commands of <code>pdnsutil</code> name the object first: <code>zone create</code> instead of <code>create-zone</code>. The old names still work.</p><p><code>pdns_control rediscover</code> tells the running server about the new zone. Without it, the first answers are REFUSED.</p></div><pre tabindex="0"><code>{`alias pdu='docker compose exec pdns pdnsutil'
+pdu zone create example.com ns1.example.net
+pdu rrset add example.com www.example.com A 3600 192.0.2.10
+pdu zone check example.com
+docker compose exec pdns pdns_control rediscover
+
+dig @127.0.0.1 www.example.com A +short`}</code></pre></div></li>
+        <li class="wide"><h2>Try the API</h2><div class="pair"><div><p>Panels, Terraform and scripts change zones through this API. Unlike <code>pdnsutil</code> it also clears the cache of the server and raises the serial of the zone.</p></div><pre tabindex="0"><code>{`. ./.env
+curl -s -H "X-API-Key: $PDNS_API_KEY" \\
+  http://127.0.0.1:8081/api/v1/servers/localhost/zones`}</code></pre></div></li>
+        <li><h2>Add a web interface</h2><p>For a PowerDNS that is already running, <strong>Poweradmin</strong>, <strong>PowerDNS-Admin</strong> and <strong>PowerDNS-AuthAdmin</strong> connect to it. <strong>Nimisto</strong> goes the other way: it installs panel, PowerDNS and database together. The <a href="/compare/">comparison of the panels</a> shows what each one is good at.</p></li>
+        <li><h2>Before you go public</h2><p>One server is not enough for a public domain. Add <a href="/guides/powerdns-primary-secondary/">a secondary nameserver</a> in another network, back up the database, and think about <a href="/guides/dnssec/">DNSSEC</a>. On Ubuntu, <code>systemd-resolved</code> may already occupy port 53.</p></li>
+    </ol></section>
+    <section class="band soft"><div class="wrap two">
+        <div><h2>All of this in one script</h2><p>Nimisto installs PowerDNS, MySQL, Redis and the panel with Docker Compose, generates the keys, keeps the API inside the Docker network and obtains a certificate. See the <a href="/docs/install/">installation guide</a>.</p></div>
+        <div><h2>Sources</h2><ul><li><a href="https://github.com/PowerDNS/pdns/blob/master/Docker-README.md">PowerDNS: Docker images</a></li><li><a href="https://doc.powerdns.com/authoritative/http-api/index.html">PowerDNS: built-in webserver and HTTP API</a></li><li><a href="https://doc.powerdns.com/authoritative/manpages/pdnsutil.1.html">PowerDNS: pdnsutil</a></li></ul></div>
+    </div></section>
+    <Faq items={faq} /><Start title="PowerDNS and its panel in one setup" />
+</Site>

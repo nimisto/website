@@ -1,0 +1,35 @@
+---
+import Site from '../../layouts/Site.astro';
+import Matrix from '../../components/Matrix.astro';
+import Faq from '../../components/Faq.astro';
+import Start from '../../components/Start.astro';
+const rows: [string, string, string][] = [
+    ['Licence', 'Apache 2.0', 'MIT'],
+    ['Language', 'PHP (Symfony)', 'Python (Flask)'],
+    ['What gets installed', 'Panel, primary PowerDNS, database; a script for the secondaries', 'The panel, as a Docker image; PowerDNS is yours to install'],
+    ['PowerDNS versions', 'Brings its own', '5.0 or later'],
+    ['Sign-in', 'Password and second factor', 'Password and second factor, LDAP, SAML, OAuth with Google, GitHub and Microsoft, OpenID Connect'],
+    ['Access to zones', 'Each user sees their own zones', 'Roles, and access granted zone by zone'],
+    ['Limits', 'Zones, records and API requests per group', 'Not listed'],
+    ['REST API', 'Yes, keys with scopes', 'Yes, keys with roles'],
+    ['Webhooks', 'Yes, signed', 'Not listed'],
+    ['Dynamic DNS', 'No', 'DynDNS 2 protocol'],
+    ['Secondary servers', 'Nameserver groups with health checks', 'Not listed'],
+    ['ISPmanager API', 'Yes', 'Not listed'],
+    ['Maturity', 'New project', 'Established'],
+];
+const faq: [string, string][] = [
+    ['Is Nimisto an alternative to PowerDNS-Admin?', 'Yes, if users should own separate sets of zones with limits, and if you want the nameservers installed too. If several people share access to the same zones, or sign in through a company directory, PowerDNS-Admin fits better.'],
+    ['Can I move from PowerDNS-Admin to Nimisto?', 'Yes. Export the zones from PowerDNS as zone files, for example with pdnsutil, and import them into Nimisto. If the domain is signed, remove the old DS record at the registrar and wait for its TTL before you change the nameservers. Then turn DNSSEC on in Nimisto and publish the new one.'],
+];
+---
+<Site title="Nimisto vs PowerDNS-Admin – PowerDNS panels compared" name="PowerDNS-Admin" crumbs={[['Compare', '/compare/']]} article="Article" faq={faq} description="Nimisto and PowerDNS-Admin compared: licence, installation, sign-in, access rights, limits, API and webhooks, with advice on which one to choose.">
+    <header class="wrap head"><h1>Nimisto and PowerDNS-Admin</h1><p>PowerDNS-Admin is a Python panel for teams that share an existing PowerDNS server, with roles and many ways to sign in. Nimisto is for separate accounts that each own their zones, with limits, and it installs the nameservers too.</p></header>
+    <section class="band wrap"><Matrix other="PowerDNS-Admin" rows={rows} /><p class="intro" style="font-size:.9375rem">From the <a href="https://github.com/PowerDNS-Admin/PowerDNS-Admin">PowerDNS-Admin repository</a>, read in December 2026, when version 2026.11.3 was current. “Not listed” means that we found no mention of it in its README.</p></section>
+    <section class="band soft"><div class="wrap two">
+        <div><h2>Choose Nimisto if</h2><ul><li>customers or departments each own their zones</li><li>you need limits, webhooks or the ISPmanager API</li><li>you want the public nameservers managed from the panel</li></ul></div>
+        <div><h2>Choose PowerDNS-Admin if</h2><ul><li>several people work on the same zones with different rights</li><li>sign-in goes through LDAP, SAML or OAuth</li><li>routers update their address over DynDNS</li><li>you already run PowerDNS and only miss the panel</li></ul></div>
+    </div></section>
+    <Faq items={faq} />
+    <Start />
+</Site>

@@ -1,0 +1,7 @@
+---
+/** The menu of the site in the header of the documentation, and in its menu on a phone. GitHub follows once there is a release. */
+import Default from '@astrojs/starlight/components/SocialIcons.astro';
+import { nav } from '../data/site';
+---
+<nav class="site-nav" aria-label="Site">{nav.map(([label, href]) => <a href={href} aria-current={Astro.url.pathname.startsWith(href) ? 'page' : undefined}>{label}</a>)}</nav>
+<Default />

@@ -1,0 +1,44 @@
+---
+import Site from '../../layouts/Site.astro';
+import Faq from '../../components/Faq.astro';
+import Soon from '../../components/Soon.astro';
+import Start from '../../components/Start.astro';
+const faq: [string, string][] = [
+    ['Why do wildcard certificates need DNS-01?', 'Let’s Encrypt issues a certificate for *.example.com only when you prove control over the whole domain, and a TXT record in the zone is the proof. The HTTP-01 challenge proves control over one host name.'],
+    ['Which permissions does the API key need?', 'Only zones.read, records.read and records.write. The key does not need access to webhooks, users or the creation of zones.'],
+    ['Does the web server have to be reachable?', 'No. The check runs over DNS, so you can get certificates for internal services and for servers that are not online yet.'],
+];
+---
+<Site title="Wildcard certificates with DNS-01 on your own DNS" name="Certificates with DNS-01" crumbs={[['Integrations', '/integrations/']]} faq={faq} description="Get Let’s Encrypt wildcard certificates with Certbot or acme.sh and your own nameservers. How DNS-01 works with Nimisto and which key it needs.">
+    <header class="wrap head"><h1>Wildcard certificates with DNS-01</h1><p>To get a certificate for *.example.com, an ACME client puts a TXT record into your zone, waits until the nameservers have it, and removes it afterwards. With Nimisto the client does this over the API, with Certbot, acme.sh or any client that can run a command.</p></header>
+    <Soon repository="cli" />
+    <section class="band wrap"><ol class="cards numbered" role="list">
+        <li class="wide"><h2>Create an API key</h2>
+            <div class="pair"><div><p>In the panel open <strong>Account &gt; API Keys</strong> and create a key with the scopes <code>zones.read</code>, <code>records.read</code> and <code>records.write</code>.</p></div><pre tabindex="0"><code>zones.read
+records.read
+records.write</code></pre></div></li>
+        <li class="wide"><h2>Choose a client</h2>
+            <div class="pair"><div><h3>Certbot</h3><p>Install the plugin next to Certbot. It reads the key and the address of your panel’s API from a file that only you may read.</p></div><pre tabindex="0"><code>{`pip install certbot-dns-nimisto
+
+# ~/.nimisto/certbot-credentials.ini, chmod 600
+dns_nimisto_token   = nim_xxxxxxxxxxxxxxxxxxxx
+dns_nimisto_api_url = https://api.dns.example.com/v1
+
+certbot certonly --authenticator dns-nimisto \\
+  --dns-nimisto-credentials ~/.nimisto/certbot-credentials.ini \\
+  -d example.com -d '*.example.com'`}</code></pre></div>
+            <div class="pair"><div><h3>acme.sh</h3><p>Copy the hook <code>dns_nimisto.sh</code> from the repository of the command-line client to <code>~/.acme.sh/dnsapi/</code>. acme.sh remembers key and address for the renewal.</p></div><pre tabindex="0"><code>{`export NIMISTO_Token="nim_xxxxxxxxxxxxxxxxxxxx"
+export NIMISTO_Api="https://api.dns.example.com/v1"
+acme.sh --issue --dns dns_nimisto \\
+  -d example.com -d '*.example.com'`}</code></pre></div>
+            <div class="pair"><div><h3>Any client that runs a command</h3><p>The Nimisto client writes and removes the record itself, for example as a hook of Certbot. The pause gives your nameservers time to fetch the new record.</p></div><pre tabindex="0"><code>{`certbot certonly --manual \\
+  --preferred-challenges dns \\
+  --manual-auth-hook "nimisto acme hook --action create && sleep 60" \\
+  --manual-cleanup-hook "nimisto acme hook --action delete" \\
+  -d '*.example.com' -d example.com`}</code></pre></div></li>
+        <li class="wide"><h2>Allow only your certificate authority</h2>
+            <div class="pair"><div><p>A CAA record tells other authorities to refuse. Add one for Let’s Encrypt:</p></div><pre tabindex="0"><code>{`nimisto record add example.com CAA @ letsencrypt.org \\
+  --tag issue --flags 0`}</code></pre></div></li>
+    </ol></section>
+    <Faq items={faq} /><Start />
+</Site>

@@ -1,0 +1,63 @@
+---
+import Site from '../../layouts/Site.astro';
+import Faq from '../../components/Faq.astro';
+import Soon from '../../components/Soon.astro';
+import Start from '../../components/Start.astro';
+const faq: [string, string][] = [
+    ['Can I bring existing zones under Terraform?', 'Yes. Zones, records and DNSSEC can be imported with terraform import. To manage only records, read the zone as a data source; Terraform then never owns the zone itself.'],
+    ['What happens when I rename a zone in the file?', 'Terraform replaces it: the old zone is deleted with all its records, including those Terraform does not manage. Only the nameserver group can be changed in place, so read the plan before you apply it.'],
+    ['Does Terraform enter the DS records at the registrar?', 'Not the Nimisto provider. It exports the DS records as an output, and you publish them at the registrar. Remove them there before you destroy the DNSSEC resource.'],
+];
+const setup = `terraform {
+  required_providers {
+    nimisto = {
+      source  = "nimisto/nimisto"
+      version = "~> 1.0"
+    }
+  }
+}
+
+provider "nimisto" {}`;
+const env = `export NIMISTO_API_URL="https://api.dns.example.com/v1"
+export NIMISTO_API_TOKEN="nim_xxxxxxxxxxxxxxxxxxxx"`;
+const zone = `resource "nimisto_zone" "example" {
+  name = "example.com"
+}
+
+resource "nimisto_record" "www" {
+  zone_id = nimisto_zone.example.id
+  type    = "A"
+  name    = "www"
+  content = "203.0.113.10"
+  ttl     = 300
+}
+
+resource "nimisto_dnssec" "example" {
+  zone_id = nimisto_zone.example.id
+}
+
+output "ds_records" {
+  value = nimisto_dnssec.example.ds_records
+}`;
+const existing = `data "nimisto_zone" "existing" {
+  name = "example.com"
+}
+
+resource "nimisto_record" "api" {
+  zone_id = data.nimisto_zone.existing.id
+  type    = "A"
+  name    = "api"
+  content = "203.0.113.20"
+}`;
+---
+<Site title="Terraform provider for DNS on your own servers – Nimisto" name="Terraform" crumbs={[['Integrations', '/integrations/']]} faq={faq} description="Manage DNS zones, records and DNSSEC on your own nameservers with Terraform: set up the Nimisto provider, create a zone and take over existing ones.">
+    <header class="wrap head"><h1>DNS with Terraform</h1><p>The Nimisto provider puts zones, records and DNSSEC into the same plan as the servers they point at. A new server and its DNS record are then created in one run.</p></header>
+    <Soon repository="terraform-provider-nimisto" />
+    <section class="band wrap"><ol class="cards numbered" role="list">
+        <li class="wide"><h2>Create an API key</h2><div class="pair"><div><p>In the panel open <strong>Account &gt; API Keys</strong>. Zones and DNSSEC need <code>zones.read</code> and <code>zones.write</code>, records need <code>records.read</code> and <code>records.write</code>.</p><p>Leave the address of your panel’s API and the key in the environment, so that they stay out of the files.</p></div><pre tabindex="0"><code>{env}</code></pre></div></li>
+        <li class="wide"><h2>Declare the provider</h2><div class="pair"><div><p>Terraform 1.0 or later downloads it with <code>terraform init</code>. The provider block stays empty, because address and key come from the environment.</p></div><pre tabindex="0"><code>{setup}</code></pre></div></li>
+        <li class="wide"><h2>Describe a zone</h2><div class="pair"><div><p>One resource for the zone, one for each value of a record, and one that switches DNSSEC on. <code>terraform plan</code> shows what would change.</p><p>Afterwards enter the nameservers and the DS records at the registrar.</p></div><pre tabindex="0"><code>{zone}</code></pre></div></li>
+        <li class="wide"><h2>Or use a zone that exists</h2><div class="pair"><div><p>As a data source the zone stays outside Terraform, and only the records you list are managed. To hand over everything, use <code>terraform import</code>.</p></div><pre tabindex="0"><code>{existing}</code></pre></div></li>
+    </ol></section>
+    <Faq items={faq} /><Start />
+</Site>

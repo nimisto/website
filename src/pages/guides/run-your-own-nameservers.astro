@@ -1,0 +1,31 @@
+---
+import Site from '../../layouts/Site.astro';
+import Flow from '../../components/Flow.astro';
+import Faq from '../../components/Faq.astro';
+import Start from '../../components/Start.astro';
+const title = 'How to run your own authoritative nameservers';
+const description = 'What you need to host DNS yourself: servers, primary and secondary, glue records, delegation, DNSSEC and monitoring, with a checklist and common mistakes.';
+const faq: [string, string][] = [
+    ['How many nameservers do I need?', 'At least two, in different networks and better with different hosting companies. Many registries demand two. A third is useful when an outage would be expensive.'],
+    ['What are glue records?', 'Glue records are addresses of your nameservers that the registry stores. They are needed when the nameserver’s name lies inside the domain it serves, for example ns1.example.com for example.com. You enter them at your registrar.'],
+    ['Do I need a powerful server?', 'No. A nameserver for ordinary zones runs on one CPU core and 512 MB to 1 GB of memory. The network it stands in matters more.'],
+];
+---
+<Site title={title} name="Run your own nameservers" crumbs={[['Guides', '/guides/']]} description={description} faq={faq} article="TechArticle">
+    <header class="wrap head"><h1>{title}</h1><p>To host DNS yourself you need a primary server that holds the zones, at least two public nameservers that copy them, and a delegation at the registrar that points at those two. This guide explains each part and what usually goes wrong.</p></header>
+    <section class="band wrap"><Flow level="h2" />
+        <div class="cards three" style="margin-top:1.25rem">
+            <div><h2>Primary and secondary</h2><p>The primary holds the zones you edit. Secondaries fetch copies by zone transfer (AXFR) and answer the world. To resolvers they are equal. When the primary is not listed as a nameserver, it is called a hidden primary: you can restart it at any time, and nobody notices.</p></div>
+            <div><h2>What you need</h2><ul><li>One server for the primary and the panel, and two for the public nameservers</li><li>Fixed public addresses, better IPv4 and IPv6</li><li>Port 53 open for UDP <strong>and</strong> TCP. Long answers and zone transfers use TCP</li><li>A domain for the names of the nameservers, such as example.net with ns1 and ns2</li></ul></div>
+            <div><h2>Should you do it at all?</h2><p>For a few domains, renting DNS is less work. Your own nameservers pay off when DNS is part of your service, when you have many zones, or when you must know where the data is. The <a href="/compare/hosted-dns/">comparison with hosted DNS</a> has both sides.</p></div>
+        </div>
+    </section>
+    <section class="band soft"><div class="wrap"><h2>Steps</h2><ol class="steps" role="list"><li>Install the DNS software and a panel on the first server. With Nimisto this is <a href="/docs/install/">one script</a>.</li><li>Install <a href="/docs/secondary-nameservers/">the secondaries</a> and allow them to transfer zones. By hand: <a href="/guides/powerdns-primary-secondary/">primary and secondary PowerDNS</a>.</li><li>Create the names ns1 and ns2 with their addresses. If they lie inside the domain they serve, enter glue records at the registrar.</li><li>Add a zone and ask each nameserver directly: <code>dig @ns1.example.net example.com SOA</code>. All must show the same serial.</li><li>Change the nameservers of the domain at the registrar.</li><li><a href="/guides/dnssec/">Turn on DNSSEC</a> once everything answers, and enter the DS record at the registrar.</li></ol></div></section>
+    <section class="band wrap"><h2>Common mistakes</h2><div class="cards" style="margin-top:2rem">
+        <div><h3>Both nameservers in one rack</h3><p>One power failure then takes all your domains off the internet.</p></div>
+        <div><h3>An open resolver</h3><p>An authoritative server must not answer questions about other people’s domains. Attackers use open resolvers to flood others.</p></div>
+        <div><h3>DS record before the keys, or left behind</h3><p>A DS record without a matching key makes a domain unreachable for validating resolvers. When you turn DNSSEC off, remove the DS first and wait.</p></div>
+        <div><h3>No monitoring</h3><p>Secondaries go on answering with old data until the zone expires, so a broken transfer may stay unnoticed for days. Compare serial numbers.</p></div>
+    </div></section>
+    <Faq items={faq} /><Start title="Panel and nameservers in one setup" />
+</Site>

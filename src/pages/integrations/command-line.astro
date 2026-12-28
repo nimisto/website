@@ -1,0 +1,35 @@
+---
+import Site from '../../layouts/Site.astro';
+import Faq from '../../components/Faq.astro';
+import Soon from '../../components/Soon.astro';
+import Start from '../../components/Start.astro';
+const faq: [string, string][] = [
+    ['Which systems does the client run on?', 'Linux, macOS and Windows. It is a single file without dependencies, and there is a container image as well.'],
+    ['How do I use it in a pipeline?', 'Put the address and the key into the variables NIMISTO_API_URL and NIMISTO_TOKEN. The exit code is 0 for success, 1 for a failed operation and 2 for a wrong command.'],
+    ['Can apply delete records by accident?', 'Not by itself. Without --confirm it only shows the plan, and records that are missing from the file stay unless you add --delete.'],
+];
+const yaml = `# nimisto.yaml
+zones:
+  example.com:
+    dnssec: true
+    records:
+      - { type: A,  name: "@", content: 203.0.113.10, ttl: 300 }
+      - { type: A,  name: www, content: 203.0.113.10 }
+      - { type: MX, name: "@", content: mx.example.com, priority: 10 }`;
+---
+<Site title="Command-line client for DNS zones and records – Nimisto" name="Command line" crumbs={[['Integrations', '/integrations/']]} faq={faq} description="Manage DNS zones, records and DNSSEC from a terminal or a pipeline: sign in, edit records, import zone files and apply a YAML file with the Nimisto client.">
+    <header class="wrap head"><h1>DNS from the command line</h1><p>The client <code>nimisto</code> does over the API what you do in the panel: zones, records, DNSSEC and webhooks. In scripts it answers in JSON, YAML or CSV, and it can keep whole zones in step with a file in git.</p></header>
+    <Soon repository="cli" />
+    <section class="band wrap"><ol class="cards numbered" role="list">
+        <li class="wide"><h2>Install it from your panel</h2><div class="pair"><div><p>Your own panel serves the client on <code>get.</code> below its domain, once its administrator has put a release there. The script picks the file for your system and checks its checksum.</p></div><pre tabindex="0"><code>curl -sL https://get.dns.example.com/cli | sh</code></pre></div></li>
+        <li class="wide"><h2>Sign in</h2><div class="pair"><div><p>Create a key under <strong>Account &gt; API Keys</strong>. The client checks it against your panel and stores it with the address, readable only for you.</p></div><pre tabindex="0"><code>{`nimisto auth token nim_xxxxxxxxxxxxxxxxxxxx \\
+  --api-url https://api.dns.example.com/v1`}</code></pre></div></li>
+        <li class="wide"><h2>Work with zones and records</h2><div class="pair"><div><p>Create, sign, export and import zones. <code>--dry-run</code> shows a change without making it, and <code>zone check</code> asks public resolvers what they see.</p></div><pre tabindex="0"><code>{`nimisto zone add example.com
+nimisto record add example.com A www 203.0.113.10
+nimisto dnssec enable example.com
+nimisto zone export example.com > example.com.zone
+nimisto zone check example.com`}</code></pre></div></li>
+        <li class="wide" id="dns-as-code"><h2>Keep zones in a file</h2><div class="pair"><div><p>Describe the zones in YAML and keep the file in git. <code>nimisto diff</code> shows the difference, <code>nimisto apply --confirm</code> writes it.</p><p>Start from what is live: <code>nimisto pull example.com &gt; nimisto.yaml</code>.</p></div><pre tabindex="0"><code>{yaml}</code></pre></div></li>
+    </ol></section>
+    <Faq items={faq} /><Start />
+</Site>

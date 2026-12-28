@@ -1,0 +1,37 @@
+---
+import Site from '../../layouts/Site.astro';
+import Matrix from '../../components/Matrix.astro';
+import Faq from '../../components/Faq.astro';
+import Start from '../../components/Start.astro';
+const rows: [string, string, string][] = [
+    ['Licence', 'Apache 2.0', 'GPL 3.0'],
+    ['What gets installed', 'Panel, primary PowerDNS, database; a script for the secondaries', 'The panel; PowerDNS is yours to install'],
+    ['How it writes zones', 'Always through the PowerDNS HTTP API', 'SQL for most operations; since 4.3 also entirely through the API'],
+    ['Databases', 'MySQL', 'MySQL, MariaDB, PostgreSQL, SQLite'],
+    ['Sign-in', 'Password and second factor', 'Password and second factor, LDAP, SAML, OpenID Connect'],
+    ['Limits', 'Zones, records and API requests per group', 'Zone limits announced for 4.6'],
+    ['Permissions', 'Own zones only, features per group', 'Fine-grained permissions with templates and groups'],
+    ['REST API', 'Yes, keys with scopes', 'Yes, keys can be limited to operations and zones'],
+    ['Webhooks', 'Yes, signed', 'Not listed'],
+    ['DNSSEC', 'Yes, with rotation', 'Yes, with key import and export'],
+    ['Secondary servers', 'Nameserver groups with health checks', 'Provisioning through supermasters'],
+    ['Reverse zones', 'Whole octets and IPv6 nibbles', 'Also classless delegation (RFC 2317)'],
+    ['ISPmanager API', 'Yes', 'Not listed'],
+    ['Interface languages', '9', '43'],
+    ['Maturity', 'New project', 'Established, version 4'],
+];
+const faq: [string, string][] = [
+    ['Is Nimisto an alternative to Poweradmin?', 'Yes, for new installations where you hand out accounts with limits and want the nameservers set up as well. For a panel on top of an existing PowerDNS database, or for single sign-on, Poweradmin is the better choice.'],
+    ['Can I move from Poweradmin to Nimisto?', 'Yes. Export each zone as a BIND file from Poweradmin and import it into Nimisto. If the domain is signed, remove the old DS record at the registrar and wait for its TTL before you change the nameservers. Then turn DNSSEC on in Nimisto and publish the new one.'],
+];
+---
+<Site title="Nimisto vs Poweradmin – PowerDNS panels compared" name="Poweradmin" crumbs={[['Compare', '/compare/']]} article="Article" faq={faq} description="Nimisto and Poweradmin compared: installation, limits, single sign-on, API, webhooks, DNSSEC and secondary servers, with advice on which one to choose.">
+    <header class="wrap head"><h1>Nimisto and Poweradmin</h1><p>Both are open-source PHP panels for PowerDNS. Poweradmin is the established one and connects to many sign-in systems. Nimisto installs the nameservers along with the panel and adds limits, webhooks and an ISPmanager API for people who host DNS for others.</p></header>
+    <section class="band wrap"><Matrix other="Poweradmin" rows={rows} /><p class="intro" style="font-size:.9375rem">From the <a href="https://docs.poweradmin.org/getting-started/features/">Poweradmin documentation</a>, read in December 2026, when version 4.5 was current. “Not listed” means that we found no mention of it there.</p></section>
+    <section class="band soft"><div class="wrap two">
+        <div><h2>Choose Nimisto if</h2><ul><li>you start fresh and want panel and nameservers in one setup</li><li>each customer needs a limit on zones and records</li><li>other systems must hear about changes by webhook</li><li>your zones come from ISPmanager</li></ul></div>
+        <div><h2>Choose Poweradmin if</h2><ul><li>you already run PowerDNS and want to keep its database</li><li>people sign in with LDAP, SAML or OpenID Connect</li><li>you use PostgreSQL or SQLite</li><li>you want software with a long record in production</li></ul></div>
+    </div></section>
+    <Faq items={faq} />
+    <Start />
+</Site>
